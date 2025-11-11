@@ -1,0 +1,101 @@
+{
+    "constants": {
+        "shift_length": 9.0,
+        "intervals_per_day": 48
+    },
+    "pattern_distribution": {
+        "use_dynamic_weights": true
+    },
+    "demand_analysis": {
+        "high_demand_threshold_percentile": 75,
+        "low_demand_threshold_percentile": 25
+    },
+    "shift_scoring": {
+        "peak_coverage_max_boost": 2.0,
+        "overnight_adjustment": 0.5,
+        "business_hours_boost": 1.3
+    },
+    "hours_of_operation": {
+        "is_24_7": false,
+        "days": {
+            "Monday": {
+                "start_time": "06:00",
+                "end_time": "22:00",
+                "is_operational": true
+            },
+            "Tuesday": {
+                "start_time": "06:00",
+                "end_time": "22:00",
+                "is_operational": true
+            },
+            "Wednesday": {
+                "start_time": "06:00",
+                "end_time": "22:00",
+                "is_operational": true
+            },
+            "Thursday": {
+                "start_time": "06:00",
+                "end_time": "22:00",
+                "is_operational": true
+            },
+            "Friday": {
+                "start_time": "06:00",
+                "end_time": "22:00",
+                "is_operational": true
+            },
+            "Saturday": {
+                "start_time": "06:00",
+                "end_time": "22:00",
+                "is_operational": true
+            },
+            "Sunday": {
+                "start_time": "06:00",
+                "end_time": "22:00",
+                "is_operational": true
+            }
+        }
+    },
+    "team_constraints": {
+        "enforce_team_start_times": false,
+        "default_team_size": 12,
+        "allow_partial_teams": true,
+        "team_start_time_strategy": "demand_based"
+    },
+    "optimization": {
+        "iterations": 80,
+        "phase1_ratio": 0.4,
+        "high_demand_period_weight": 5.0,
+        "low_demand_period_weight": 1.0,
+        "overnight_period_weight": 3.0,
+        "medium_demand_min_weight": 1.0,
+        "medium_demand_max_weight": 1.5,
+        "max_moves_per_iteration": 3,
+        "_comment_business_hours_priority": {
+            "enabled": true,
+            "start_time": "10:00",
+            "end_time": "18:00",
+            "weight_multiplier": 0.1
+        },
+        "weekend_priority": {
+            "enabled": true,
+            "days": [
+                "Saturday",
+                "Sunday"
+            ],
+            "weight_multiplier": 0.5
+        }
+    },
+    "fte": {
+        "total_fte": 75
+    },
+    "team": {
+        "team_size": 12,
+        "enable_team_constraints": false
+    },
+    "day_off_patterns": {
+        "allow_split_day_offs": false,
+        "split_day_offs_percentage": 100,
+        "allow_one_weekend_day": false,
+        "one_weekend_day_percentage": 100
+    }
+}

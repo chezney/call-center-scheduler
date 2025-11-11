@@ -1,0 +1,808 @@
+{% extends "base.html" %}
+
+{% block title %}Run Simulation - Teleperformance Scheduling{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h1 class="display-6 fw-bold text-primary mb-0">
+            <i class="bi bi-play-circle me-3"></i>Run Scheduling Simulation
+        </h1>
+        <p class="lead text-muted">Execute optimization with your uploaded data and configuration</p>
+    </div>
+</div>
+
+<!-- Pre-flight Checks -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-shield-check me-2"></i>Pre-flight Checks</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <div class="d-flex align-items-center">
+                            {% if uploaded_file %}
+                                <span class="status-indicator status-success me-2"></span>
+                                <div>
+                                    <div class="fw-bold text-success">Data File Ready</div>
+                                    <small class="text-muted">{{ uploaded_file.original_name }}</small>
+                                </div>
+                            {% else %}
+                                <span class="status-indicator status-danger me-2"></span>
+                                <div>
+                                    <div class="fw-bold text-danger">No Data File</div>
+                                    <small class="text-muted">Please upload a CSV file first</small>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-3 mb-3">
+                        <div class="d-flex align-items-center">
+                            {% if uploaded_start_times %}
+                                <span class="status-indicator status-success me-2"></span>
+                                <div>
+                                    <div class="fw-bold text-success">Start Times Ready</div>
+                                    <small class="text-muted">{{ uploaded_start_times.original_name }}</small>
+                                </div>
+                            {% else %}
+                                <span class="status-indicator status-warning me-2"></span>
+                                <div>
+                                    <div class="fw-bold text-warning">No Start Times</div>
+                                    <small class="text-muted">Using default patterns</small>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-3 mb-3">
+                        <div class="d-flex align-items-center">
+                            {% if config_loaded %}
+                                <span class="status-indicator status-success me-2"></span>
+                                <div>
+                                    <div class="fw-bold text-success">Configuration Ready</div>
+                                    <small class="text-muted">Settings loaded and validated</small>
+                                </div>
+                            {% else %}
+                                <span class="status-indicator status-danger me-2"></span>
+                                <div>
+                                    <div class="fw-bold text-danger">No Configuration</div>
+                                    <small class="text-muted">Please configure settings first</small>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-3 mb-3">
+                        <div class="d-flex align-items-center">
+                            {% if uploaded_file and config_loaded %}
+                                <span class="status-indicator status-success me-2"></span>
+                                <div>
+                                    <div class="fw-bold text-success">Ready to Run</div>
+                                    <small class="text-muted">All requirements met</small>
+                                </div>
+                            {% else %}
+                                <span class="status-indicator status-warning me-2"></span>
+                                <div>
+                                    <div class="fw-bold text-warning">Not Ready</div>
+                                    <small class="text-muted">Complete setup first</small>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                
+                {% if not uploaded_file or not config_loaded %}
+                    <div class="alert alert-warning mt-3">
+                        <h6 class="alert-heading"><i class="bi bi-exclamation-triangle me-2"></i>Setup Required</h6>
+                        <p class="mb-2">Before running a simulation, please ensure:</p>
+                        <ul class="mb-3">
+                            {% if not uploaded_file %}
+                                <li>Upload an IDP forecast CSV file</li>
+                            {% endif %}
+                            {% if not config_loaded %}
+                                <li>Load or create a configuration profile</li>
+                            {% endif %}
+                        </ul>
+                        <div class="d-flex gap-2">
+                            {% if not uploaded_file %}
+                                <a href="{{ url_for('upload_page') }}" class="btn btn-outline-primary btn-sm">
+                                    <i class="bi bi-cloud-upload me-1"></i>Upload Data
+                                </a>
+                            {% endif %}
+                            {% if not config_loaded %}
+                                <a href="{{ url_for('configuration') }}" class="btn btn-outline-primary btn-sm">
+                                    <i class="bi bi-gear me-1"></i>Configure Settings
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if uploaded_file and config_loaded %}
+<!-- Simulation Configuration -->
+<div class="row mb-4">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-sliders me-2"></i>Simulation Parameters</h5>
+            </div>
+            <div class="card-body">
+                <form id="simulationForm">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="scenarioName" class="form-label fw-bold">Scenario Name</label>
+                            <input type="text" class="form-control" id="scenarioName"
+                                   value="Web_Simulation"
+                                   placeholder="Enter scenario name...">
+                            <div class="form-text">Unique identifier for this simulation run</div>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="description" class="form-label fw-bold">Description (Optional)</label>
+                            <input type="text" class="form-control" id="description" 
+                                   placeholder="Brief description of this simulation...">
+                            <div class="form-text">Optional description for documentation</div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-12 mb-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="generateReports" checked>
+                                <label class="form-check-label fw-bold" for="generateReports">
+                                    Generate comprehensive reports and visualizations
+                                </label>
+                                <div class="form-text">Includes HTML reports, charts, and analysis files</div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Current Configuration Summary -->
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-info-circle me-2"></i>Configuration Summary</h5>
+            </div>
+            <div class="card-body">
+                {% if current_config %}
+                    <div class="mb-3" id="configSummaryContent">
+                        <div class="border-start border-primary border-3 ps-3 mb-2">
+                            <div class="fw-bold text-primary" id="summaryFTE">{{ current_config.fte.total_fte }}</div>
+                            <small class="text-muted">Total FTE</small>
+                        </div>
+                        <div class="border-start border-primary border-3 ps-3 mb-2">
+                            <div class="fw-bold text-primary" id="summaryShiftLength">{{ (current_config.constants.shift_length / 60) | round(1) }}h</div>
+                            <small class="text-muted">Shift Length</small>
+                        </div>
+                        <div class="border-start border-primary border-3 ps-3 mb-2">
+                            <div class="fw-bold text-primary" id="summaryIterations">{{ current_config.optimization.iterations }}</div>
+                            <small class="text-muted">Iterations</small>
+                        </div>
+                        <div class="border-start border-primary border-3 ps-3">
+                            <div class="fw-bold text-primary" id="summaryTimeout">{{ current_config.optimization.solver_timeout_seconds }}s</div>
+                            <small class="text-muted">Timeout</small>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <h6 class="fw-bold mb-2">Active Restrictions:</h6>
+                        <div class="d-flex flex-wrap gap-1" id="summaryRestrictions">
+                            {% if current_config.restrictions.work_days_per_week.enabled %}
+                                <span class="badge bg-primary">Work Days</span>
+                            {% endif %}
+                            {% if current_config.restrictions.consecutive_days.enabled %}
+                                <span class="badge bg-primary">Consecutive</span>
+                            {% endif %}
+                            {% if current_config.restrictions.consistent_shift_pattern.enabled %}
+                                <span class="badge bg-primary">Consistent</span>
+                            {% endif %}
+                            {% if current_config.restrictions.weekend_work.enabled %}
+                                <span class="badge bg-primary">Weekend</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <!-- Test scenario override indicator -->
+                    <div id="testScenarioIndicator" class="alert alert-warning py-2 mb-3" style="display: none;">
+                        <small><i class="bi bi-exclamation-triangle me-1"></i><strong>Test Scenario Active:</strong> Configuration overridden with CLI test settings</small>
+                    </div>
+                {% endif %}
+                
+                <div class="mb-3">
+                    <h6 class="fw-bold mb-2">Data Files:</h6>
+                    <div class="small">
+                        <div><strong>Forecast:</strong> {{ uploaded_file.original_name }}</div>
+                        <div><strong>Size:</strong> {{ uploaded_file.size_mb }} MB</div>
+                        {% if uploaded_start_times %}
+                            <div><strong>Start Times:</strong> {{ uploaded_start_times.original_name }}</div>
+                        {% else %}
+                            <div><strong>Start Times:</strong> <span class="text-warning">Using defaults</span></div>
+                        {% endif %}
+                        <div><strong>Uploaded:</strong> {{ uploaded_file.upload_time[:19] }}</div>
+                    </div>
+                </div>
+                
+                <a href="{{ url_for('configuration') }}" class="btn btn-outline-primary btn-sm w-100">
+                    <i class="bi bi-pencil me-1"></i>Modify Configuration
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Test Scenario Configuration -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card border-warning">
+            <div class="card-header bg-warning bg-opacity-10">
+                <h5 class="mb-0"><i class="bi bi-bug me-2"></i>Debug: Test Scenario Configuration</h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-warning">
+                    <h6 class="alert-heading"><i class="bi bi-exclamation-triangle me-2"></i>CLI vs Web Interface Testing</h6>
+                    <p class="mb-2">
+                        Load the exact same configuration that works in CLI to test web interface compatibility.
+                        This will override current settings with the Test.json configuration (97 FTE, optimized parameters).
+                    </p>
+                </div>
+                
+                <div class="d-flex gap-2 align-items-center">
+                    <button type="button" class="btn btn-warning" onclick="loadTestScenario()" id="loadTestButton">
+                        <i class="bi bi-download me-2"></i>
+                        <span class="button-text">Load Test Scenario Config</span>
+                        <span class="loading-spinner spinner-border spinner-border-sm ms-2" role="status"></span>
+                    </button>
+                    
+                    <div id="testScenarioStatus" class="text-muted"></div>
+                </div>
+                
+                <div id="testScenarioDetails" class="mt-3" style="display: none;">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6 class="fw-bold">Test Configuration Loaded:</h6>
+                            <ul class="list-unstyled small">
+                                <li><strong>Total FTE:</strong> <span id="testFTE">-</span></li>
+                                <li><strong>Shift Length:</strong> <span id="testShiftLength">-</span></li>
+                                <li><strong>Iterations:</strong> <span id="testIterations">-</span></li>
+                                <li><strong>Timeout:</strong> <span id="testTimeout">-</span></li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="fw-bold">Active Restrictions:</h6>
+                            <div id="testRestrictions" class="d-flex flex-wrap gap-1">
+                                <!-- Restrictions will be populated here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Run Simulation -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body text-center">
+                <h5 class="mb-3">Ready to Execute Simulation</h5>
+                <p class="text-muted mb-4">
+                    The optimization process will analyze your data and generate optimal schedules based on your configuration.
+                    This may take several minutes depending on the complexity and data size.
+                </p>
+                
+                <button type="button" class="btn btn-success btn-lg me-3" onclick="runSimulation()" id="runButton">
+                    <i class="bi bi-play-circle me-2"></i>
+                    <span class="button-text">Run Simulation</span>
+                    <span class="loading-spinner spinner-border spinner-border-sm ms-2" role="status"></span>
+                </button>
+                
+                <button type="button" class="btn btn-outline-secondary btn-lg" onclick="resetSimulation()">
+                    <i class="bi bi-arrow-clockwise me-2"></i>Reset
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Simulation Progress -->
+<div class="row" id="simulationProgress" style="display: none;">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-hourglass-split me-2"></i>Simulation in Progress</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="fw-bold">Processing optimization...</span>
+                    <span id="progressStatus">Initializing...</span>
+                </div>
+                <div class="progress mb-3">
+                    <div class="progress-bar progress-bar-striped progress-bar-animated" 
+                         id="simulationProgressBar" role="progressbar" style="width: 0%"></div>
+                </div>
+                <div class="alert alert-info">
+                    <h6 class="alert-heading"><i class="bi bi-info-circle me-2"></i>Please Wait</h6>
+                    <p class="mb-0">
+                        The simulation is running. This process involves data validation, constraint solving, 
+                        and report generation. Please do not close this page or navigate away.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Simulation Results -->
+<div class="row" id="simulationResults" style="display: none;">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-check-circle me-2"></i>Simulation Complete</h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-success">
+                    <h6 class="alert-heading"><i class="bi bi-check-circle me-2"></i>Success!</h6>
+                    <p class="mb-0">Your simulation has completed successfully. Results are ready for analysis.</p>
+                </div>
+                
+                <div class="d-flex gap-2">
+                    <a href="{{ url_for('results_page') }}" class="btn btn-primary">
+                        <i class="bi bi-graph-up me-2"></i>View Results
+                    </a>
+                    <button type="button" class="btn btn-outline-primary" onclick="runAnotherSimulation()">
+                        <i class="bi bi-plus-circle me-2"></i>Run Another Simulation
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% else %}
+<!-- Setup Required Message -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body text-center py-5">
+                <i class="bi bi-exclamation-triangle text-warning" style="font-size: 4rem;"></i>
+                <h3 class="mt-3 mb-3">Setup Required</h3>
+                <p class="text-muted mb-4">
+                    Please complete the setup process before running a simulation.
+                </p>
+                <div class="d-flex justify-content-center gap-3">
+                    <a href="{{ url_for('upload_page') }}" class="btn btn-primary">
+                        <i class="bi bi-cloud-upload me-2"></i>Upload Data
+                    </a>
+                    <a href="{{ url_for('configuration') }}" class="btn btn-outline-primary">
+                        <i class="bi bi-gear me-2"></i>Configure Settings
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let simulationRunning = false;
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Set default scenario name with timestamp
+    const now = new Date();
+    const timestamp = now.getFullYear().toString() +
+                     (now.getMonth() + 1).toString().padStart(2, '0') +
+                     now.getDate().toString().padStart(2, '0') + '_' +
+                     now.getHours().toString().padStart(2, '0') +
+                     now.getMinutes().toString().padStart(2, '0') +
+                     now.getSeconds().toString().padStart(2, '0');
+    
+    const scenarioNameInput = document.getElementById('scenarioName');
+    if (scenarioNameInput) {
+        scenarioNameInput.value = `Web_Simulation_${timestamp}`;
+    }
+    
+    // Check if configuration was recently updated and refresh display
+    checkForConfigurationUpdates();
+});
+
+function checkForConfigurationUpdates() {
+    const configUpdated = localStorage.getItem('configurationUpdated');
+    if (configUpdated) {
+        const updateTime = parseInt(configUpdated);
+        const now = Date.now();
+        
+        // If configuration was updated within the last 5 minutes, refresh the display
+        if (now - updateTime < 5 * 60 * 1000) {
+            refreshConfigurationDisplay();
+            
+            // Show a notification that the configuration was updated
+            const updatedFTE = localStorage.getItem('updatedFTE');
+            if (updatedFTE) {
+                showAlert(`Configuration updated! FTE is now ${updatedFTE}. The display has been refreshed.`, 'info');
+            }
+            
+            // Clear the flag after showing the notification
+            localStorage.removeItem('configurationUpdated');
+            localStorage.removeItem('updatedFTE');
+        }
+    }
+}
+
+function refreshConfigurationDisplay() {
+    // Fetch the current configuration from the server and update the display
+    fetch('/api/config/current', {
+        method: 'GET',
+        headers: {
+            'Content-Type': 'application/json',
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success && data.config) {
+            updateConfigurationSummary(data.config);
+        }
+    })
+    .catch(error => {
+        console.error('Error fetching current configuration:', error);
+    });
+}
+
+function updateConfigurationSummary(config) {
+    // Update the configuration summary display with the new values
+    const summaryFTE = document.getElementById('summaryFTE');
+    if (summaryFTE && config.fte && config.fte.total_fte) {
+        summaryFTE.textContent = config.fte.total_fte;
+        summaryFTE.style.color = '#28a745'; // Green to indicate it's updated
+    }
+    
+    const summaryShiftLength = document.getElementById('summaryShiftLength');
+    if (summaryShiftLength && config.constants && config.constants.shift_length) {
+        summaryShiftLength.textContent = `${(config.constants.shift_length / 60).toFixed(1)}h`;
+        summaryShiftLength.style.color = '#28a745';
+    }
+    
+    const summaryIterations = document.getElementById('summaryIterations');
+    if (summaryIterations && config.optimization && config.optimization.iterations) {
+        summaryIterations.textContent = config.optimization.iterations;
+        summaryIterations.style.color = '#28a745';
+    }
+    
+    const summaryTimeout = document.getElementById('summaryTimeout');
+    if (summaryTimeout && config.optimization && config.optimization.solver_timeout_seconds) {
+        summaryTimeout.textContent = `${config.optimization.solver_timeout_seconds}s`;
+        summaryTimeout.style.color = '#28a745';
+    }
+    
+    // Update restrictions badges
+    const summaryRestrictions = document.getElementById('summaryRestrictions');
+    if (summaryRestrictions && config.restrictions) {
+        summaryRestrictions.innerHTML = '';
+        
+        const restrictions = config.restrictions;
+        const activeRestrictions = [];
+        
+        if (restrictions.work_days_per_week && restrictions.work_days_per_week.enabled) {
+            activeRestrictions.push('Work Days');
+        }
+        if (restrictions.consecutive_days && restrictions.consecutive_days.enabled) {
+            activeRestrictions.push('Consecutive');
+        }
+        if (restrictions.consistent_shift_pattern && restrictions.consistent_shift_pattern.enabled) {
+            activeRestrictions.push('Consistent');
+        }
+        if (restrictions.weekend_work && restrictions.weekend_work.enabled) {
+            activeRestrictions.push('Weekend');
+        }
+        
+        if (activeRestrictions.length > 0) {
+            activeRestrictions.forEach(restriction => {
+                const badge = document.createElement('span');
+                badge.className = 'badge bg-success'; // Green to indicate updated
+                badge.textContent = restriction;
+                summaryRestrictions.appendChild(badge);
+            });
+        } else {
+            summaryRestrictions.innerHTML = '<span class="text-muted">None</span>';
+        }
+    }
+}
+
+function runSimulation() {
+    if (simulationRunning) {
+        return;
+    }
+    
+    const scenarioName = document.getElementById('scenarioName').value.trim();
+    if (!scenarioName) {
+        showAlert('Please enter a scenario name.', 'warning');
+        return;
+    }
+    
+    simulationRunning = true;
+    
+    // Update UI
+    const runButton = document.getElementById('runButton');
+    showLoading(runButton);
+    runButton.querySelector('.button-text').textContent = 'Running...';
+    
+    // Show progress
+    document.getElementById('simulationProgress').style.display = 'block';
+    document.getElementById('simulationProgress').scrollIntoView({ behavior: 'smooth' });
+    
+    // Simulate progress updates
+    let progress = 0;
+    const progressInterval = setInterval(() => {
+        progress += Math.random() * 15;
+        if (progress > 90) progress = 90;
+        
+        document.getElementById('simulationProgressBar').style.width = progress + '%';
+        
+        if (progress < 30) {
+            document.getElementById('progressStatus').textContent = 'Loading data...';
+        } else if (progress < 60) {
+            document.getElementById('progressStatus').textContent = 'Running optimization...';
+        } else if (progress < 90) {
+            document.getElementById('progressStatus').textContent = 'Generating reports...';
+        }
+    }, 500);
+    
+    // Execute simulation
+    const description = document.getElementById('description').value.trim();
+    
+    // Prepare request body
+    const requestBody = {
+        scenario_name: scenarioName,
+        description: description,
+        generate_reports: document.getElementById('generateReports').checked
+    };
+    
+    // Include config overrides if test scenario was loaded
+    if (testScenarioConfig) {
+        requestBody.config_overrides = testScenarioConfig;
+        console.log('Using test scenario config overrides:', testScenarioConfig);
+    }
+    
+    fetch('/api/run_simulation', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(requestBody)
+    })
+    .then(response => response.json())
+    .then(data => {
+        clearInterval(progressInterval);
+        
+        // Complete progress
+        document.getElementById('simulationProgressBar').style.width = '100%';
+        document.getElementById('progressStatus').textContent = 'Complete!';
+        
+        if (data.success) {
+            // Show success
+            setTimeout(() => {
+                document.getElementById('simulationProgress').style.display = 'none';
+                document.getElementById('simulationResults').style.display = 'block';
+                document.getElementById('simulationResults').scrollIntoView({ behavior: 'smooth' });
+            }, 1000);
+            
+            showAlert('Simulation completed successfully!', 'success');
+        } else {
+            // Show error
+            document.getElementById('simulationProgress').style.display = 'none';
+            showAlert('Simulation failed: ' + data.error, 'error');
+            
+            if (data.traceback) {
+                console.error('Simulation traceback:', data.traceback);
+            }
+        }
+    })
+    .catch(error => {
+        clearInterval(progressInterval);
+        document.getElementById('simulationProgress').style.display = 'none';
+        showAlert('Simulation failed: ' + error.message, 'error');
+    })
+    .finally(() => {
+        simulationRunning = false;
+        hideLoading(runButton);
+        runButton.querySelector('.button-text').textContent = 'Run Simulation';
+    });
+}
+
+function resetSimulation() {
+    if (simulationRunning) {
+        if (!confirm('A simulation is currently running. Are you sure you want to reset?')) {
+            return;
+        }
+    }
+    
+    // Reset UI
+    document.getElementById('simulationProgress').style.display = 'none';
+    document.getElementById('simulationResults').style.display = 'none';
+    
+    // Reset form
+    const now = new Date();
+    const timestamp = now.getFullYear().toString() + 
+                     (now.getMonth() + 1).toString().padStart(2, '0') + 
+                     now.getDate().toString().padStart(2, '0') + '_' +
+                     now.getHours().toString().padStart(2, '0') + 
+                     now.getMinutes().toString().padStart(2, '0') + 
+                     now.getSeconds().toString().padStart(2, '0');
+    
+    document.getElementById('scenarioName').value = `Web_Simulation_${timestamp}`;
+    document.getElementById('description').value = '';
+    document.getElementById('generateReports').checked = true;
+    
+    simulationRunning = false;
+    
+    showAlert('Simulation reset.', 'info');
+}
+
+function runAnotherSimulation() {
+    resetSimulation();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// Global variable to store loaded test scenario config
+let testScenarioConfig = null;
+
+function loadTestScenario() {
+    const button = document.getElementById('loadTestButton');
+    const status = document.getElementById('testScenarioStatus');
+    const details = document.getElementById('testScenarioDetails');
+    
+    // Show loading state
+    showLoading(button);
+    button.querySelector('.button-text').textContent = 'Loading...';
+    status.textContent = 'Loading test scenario configuration...';
+    
+    fetch('/api/load_test_scenario', {
+        method: 'GET',
+        headers: {
+            'Content-Type': 'application/json',
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            testScenarioConfig = data.config_overrides;
+            
+            // Update status
+            status.innerHTML = '<span class="text-success"><i class="bi bi-check-circle me-1"></i>Test scenario configuration loaded successfully!</span>';
+            
+            // Show details
+            updateTestScenarioDetails(data.config_overrides);
+            details.style.display = 'block';
+            
+            showAlert('Test scenario configuration loaded. This will be used for the next simulation run.', 'success');
+        } else {
+            status.innerHTML = '<span class="text-danger"><i class="bi bi-x-circle me-1"></i>Failed to load test scenario</span>';
+            showAlert('Failed to load test scenario: ' + data.error, 'error');
+        }
+    })
+    .catch(error => {
+        status.innerHTML = '<span class="text-danger"><i class="bi bi-x-circle me-1"></i>Error loading test scenario</span>';
+        showAlert('Error loading test scenario: ' + error.message, 'error');
+    })
+    .finally(() => {
+        hideLoading(button);
+        button.querySelector('.button-text').textContent = 'Load Test Scenario Config';
+    });
+}
+
+function updateTestScenarioDetails(configOverrides) {
+    // Update test scenario details section
+    document.getElementById('testFTE').textContent = configOverrides.fte?.total_fte || '-';
+    
+    const shiftLength = configOverrides.constants?.shift_length;
+    document.getElementById('testShiftLength').textContent = shiftLength ? `${(shiftLength / 60).toFixed(1)}h` : '-';
+    
+    document.getElementById('testIterations').textContent = configOverrides.optimization?.iterations || '-';
+    
+    document.getElementById('testTimeout').textContent = configOverrides.optimization?.solver_timeout_seconds ?
+        `${configOverrides.optimization.solver_timeout_seconds}s` : '-';
+    
+    // Update test scenario restrictions
+    const restrictionsContainer = document.getElementById('testRestrictions');
+    restrictionsContainer.innerHTML = '';
+    
+    if (configOverrides.restrictions) {
+        const restrictions = configOverrides.restrictions;
+        const activeRestrictions = [];
+        
+        if (restrictions.work_days_per_week?.enabled) activeRestrictions.push('Work Days');
+        if (restrictions.consecutive_days?.enabled) activeRestrictions.push('Consecutive');
+        if (restrictions.consistent_shift_pattern?.enabled) activeRestrictions.push('Consistent');
+        if (restrictions.weekend_work?.enabled) activeRestrictions.push('Weekend');
+        
+        if (activeRestrictions.length > 0) {
+            activeRestrictions.forEach(restriction => {
+                const badge = document.createElement('span');
+                badge.className = 'badge bg-warning text-dark';
+                badge.textContent = restriction;
+                restrictionsContainer.appendChild(badge);
+            });
+        } else {
+            restrictionsContainer.innerHTML = '<span class="text-muted">None</span>';
+        }
+    }
+    
+    // Update main Configuration Summary section
+    updateMainConfigurationSummary(configOverrides);
+}
+
+function updateMainConfigurationSummary(configOverrides) {
+    // Update main summary FTE
+    const summaryFTE = document.getElementById('summaryFTE');
+    if (summaryFTE && configOverrides.fte?.total_fte) {
+        summaryFTE.textContent = configOverrides.fte.total_fte;
+        summaryFTE.style.color = '#dc3545'; // Red to indicate override
+    }
+    
+    // Update main summary shift length
+    const summaryShiftLength = document.getElementById('summaryShiftLength');
+    if (summaryShiftLength && configOverrides.constants?.shift_length) {
+        summaryShiftLength.textContent = `${(configOverrides.constants.shift_length / 60).toFixed(1)}h`;
+        summaryShiftLength.style.color = '#dc3545'; // Red to indicate override
+    }
+    
+    // Update main summary iterations
+    const summaryIterations = document.getElementById('summaryIterations');
+    if (summaryIterations && configOverrides.optimization?.iterations) {
+        summaryIterations.textContent = configOverrides.optimization.iterations;
+        summaryIterations.style.color = '#dc3545'; // Red to indicate override
+    }
+    
+    // Update main summary timeout
+    const summaryTimeout = document.getElementById('summaryTimeout');
+    if (summaryTimeout && configOverrides.optimization?.solver_timeout_seconds) {
+        summaryTimeout.textContent = `${configOverrides.optimization.solver_timeout_seconds}s`;
+        summaryTimeout.style.color = '#dc3545'; // Red to indicate override
+    }
+    
+    // Update main summary restrictions
+    const summaryRestrictionsContainer = document.getElementById('summaryRestrictions');
+    if (summaryRestrictionsContainer && configOverrides.restrictions) {
+        summaryRestrictionsContainer.innerHTML = '';
+        
+        const restrictions = configOverrides.restrictions;
+        const activeRestrictions = [];
+        
+        if (restrictions.work_days_per_week?.enabled) activeRestrictions.push('Work Days');
+        if (restrictions.consecutive_days?.enabled) activeRestrictions.push('Consecutive');
+        if (restrictions.consistent_shift_pattern?.enabled) activeRestrictions.push('Consistent');
+        if (restrictions.weekend_work?.enabled) activeRestrictions.push('Weekend');
+        
+        if (activeRestrictions.length > 0) {
+            activeRestrictions.forEach(restriction => {
+                const badge = document.createElement('span');
+                badge.className = 'badge bg-danger'; // Red to indicate override
+                badge.textContent = restriction;
+                summaryRestrictionsContainer.appendChild(badge);
+            });
+        } else {
+            summaryRestrictionsContainer.innerHTML = '<span class="text-muted">None</span>';
+        }
+    }
+    
+    // Show test scenario indicator
+    const indicator = document.getElementById('testScenarioIndicator');
+    if (indicator) {
+        indicator.style.display = 'block';
+    }
+}
+</script>
+{% endblock %}

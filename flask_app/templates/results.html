@@ -1,0 +1,1831 @@
+{% extends "base.html" %}
+
+{% block title %}Results - Teleperformance Scheduling{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h1 class="display-6 fw-bold text-primary mb-0">
+            <i class="bi bi-graph-up me-3"></i>Simulation Results
+        </h1>
+        <p class="lead text-muted">Analyze scheduling optimization outcomes and performance metrics</p>
+    </div>
+</div>
+
+<!-- Last Simulation Results -->
+{% if last_simulation %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="alert alert-success">
+            <h6 class="alert-heading"><i class="bi bi-check-circle me-2"></i>Latest Simulation Complete</h6>
+            <p class="mb-2">
+                <strong>{{ last_simulation.scenario_name }}</strong> completed at {{ last_simulation.timestamp[:19] }}
+            </p>
+            <button class="btn btn-success btn-sm" onclick="loadSimulationResults('{{ last_simulation.id }}')">
+                <i class="bi bi-eye me-1"></i>View Latest Results
+            </button>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Simulation Selection -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-list me-2"></i>Available Simulations</h5>
+            </div>
+            <div class="card-body">
+                {% if simulations %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Simulation ID</th>
+                                    <th>Date & Time</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for simulation in simulations %}
+                                <tr>
+                                    <td>
+                                        <code class="text-primary">{{ simulation.id[:12] }}...</code>
+                                    </td>
+                                    <td>{{ simulation.date }}</td>
+                                    <td>
+                                        <span class="badge bg-success">
+                                            <i class="bi bi-check-circle me-1"></i>Completed
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <button class="btn btn-primary btn-sm me-2" 
+                                                onclick="loadSimulationResults('{{ simulation.id }}')">
+                                            <i class="bi bi-eye me-1"></i>View
+                                        </button>
+                                        <button class="btn btn-outline-secondary btn-sm" 
+                                                onclick="downloadSimulation('{{ simulation.id }}')">
+                                            <i class="bi bi-download me-1"></i>Download
+                                        </button>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="bi bi-graph-up text-muted" style="font-size: 4rem;"></i>
+                        <h5 class="mt-3 mb-3">No Simulations Found</h5>
+                        <p class="text-muted mb-3">Run your first simulation to see results here.</p>
+                        <a href="{{ url_for('run_simulation_page') }}" class="btn btn-primary">
+                            <i class="bi bi-play-circle me-2"></i>Run Simulation
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Results Display Area -->
+<div id="resultsDisplay" style="display: none;">
+    <!-- Metrics Overview -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-speedometer2 me-2"></i>Performance Metrics</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row" id="metricsCards">
+                        <!-- Metrics cards will be populated here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Staffing Analysis Charts (Per Day) -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-bar-chart me-2"></i>Hourly Staffing Analysis (Per Day)</h5>
+                </div>
+                <div class="card-body">
+                    <div id="staffingAnalysisChartsContainer" class="row">
+                        <!-- Daily staffing charts will be dynamically added here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Staffing Gap Analysis Charts (Per Day) -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-exclamation-triangle me-2"></i>Hourly Staffing Gap Analysis (Per Day)</h5>
+                </div>
+                <div class="card-body">
+                    <div id="gapAnalysisChartsContainer" class="row">
+                        <!-- Daily gap charts will be dynamically added here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Day-off Patterns and Coverage Heatmap -->
+    <div class="row mb-4">
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-calendar-x me-2"></i>Day-off Patterns</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="dayOffPatternsChart" width="400" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-grid me-2"></i>Coverage Heatmap</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="coverageHeatmapChart" width="400" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- High-Level Override Summary -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-shield-exclamation me-2"></i>Override Summary Report</h5>
+                </div>
+                <div class="card-body">
+                    <div id="overrideSummaryContainer">
+                        <!-- Override summary will be populated here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Constraint Violations Analysis -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-exclamation-triangle me-2"></i>Constraint Violations Analysis</h5>
+                </div>
+                <div class="card-body">
+                    <div id="violationsTableContainer">
+                        <!-- Violations table will be populated here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Schedule Files Download Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="bi bi-file-earmark-spreadsheet me-2"></i>Schedule Files</h5>
+                    <div>
+                        <button class="btn btn-outline-primary btn-sm me-2" onclick="exportSchedule()">
+                            <i class="bi bi-download me-1"></i>Export All Schedules
+                        </button>
+                        <button class="btn btn-outline-secondary btn-sm" onclick="toggleSchedulePreview()">
+                            <i class="bi bi-eye me-1"></i>Preview Schedule
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row" id="scheduleFilesGrid">
+                        <!-- Schedule files will be populated here -->
+                    </div>
+                    
+                    <!-- Schedule Preview Modal Trigger Area -->
+                    <div id="schedulePreviewArea" style="display: none;" class="mt-3">
+                        <div class="table-responsive">
+                            <table class="table table-striped table-hover table-sm" id="scheduleTable">
+                                <thead>
+                                    <tr>
+                                        <th>Day of Week</th>
+                                        <th>Start Time</th>
+                                        <th>End Time</th>
+                                        <th>Assignment</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="scheduleTableBody">
+                                    <!-- Schedule data will be populated here -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <div id="scheduleLoadMore" class="text-center mt-3" style="display: none;">
+                            <button class="btn btn-outline-primary btn-sm" onclick="loadMoreScheduleRows()">
+                                <i class="bi bi-plus-circle me-1"></i>Load More Rows
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Agent Schedule Output -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="bi bi-people me-2"></i>Agent Schedule Output</h5>
+                    <button class="btn btn-outline-primary btn-sm" id="toggleAgentScheduleBtn" onclick="toggleAgentSchedulePanel()">
+                        <i class="bi bi-chevron-down me-1" id="agentScheduleChevron"></i>Show Agent Schedules
+                    </button>
+                </div>
+                <div class="card-body">
+                    <div id="agentSchedulePanel" class="agent-schedule-panel" style="display: none;">
+                        <div class="alert alert-info mb-3">
+                            <h6 class="alert-heading"><i class="bi bi-info-circle me-2"></i>Agent Schedule Overview</h6>
+                            <p class="mb-0">This table shows each agent's work schedule with weekend pattern analysis. Days marked with "1" indicate working days.</p>
+                        </div>
+                        
+                        <div class="table-responsive">
+                            <table class="table table-striped table-hover table-sm" id="agentScheduleTable">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>Agent ID</th>
+                                        <th>Start Time</th>
+                                        <th>End Time</th>
+                                        <th class="text-center">Sat</th>
+                                        <th class="text-center">Sun</th>
+                                        <th class="text-center">Mon</th>
+                                        <th class="text-center">Tue</th>
+                                        <th class="text-center">Wed</th>
+                                        <th class="text-center">Thu</th>
+                                        <th class="text-center">Fri</th>
+                                        <th class="text-center">Total Days</th>
+                                        <th>Weekend Pattern</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="agentScheduleTableBody">
+                                    <!-- Agent schedule data will be populated here -->
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <div class="row mt-3">
+                            <div class="col-md-6">
+                                <div class="card border-info">
+                                    <div class="card-body">
+                                        <h6 class="card-title text-info"><i class="bi bi-calendar-week me-2"></i>Weekend Pattern Legend</h6>
+                                        <ul class="list-unstyled mb-0 small">
+                                            <li><span class="badge bg-success me-2">Full Weekend</span>Works both Saturday and Sunday</li>
+                                            <li><span class="badge bg-warning me-2">Partial Weekend</span>Works either Saturday or Sunday</li>
+                                            <li><span class="badge bg-info me-2">Split Consecutive</span>Works Friday and Monday (weekend off)</li>
+                                            <li><span class="badge bg-light text-dark me-2">No Pattern</span>No weekend work detected</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card border-secondary">
+                                    <div class="card-body">
+                                        <h6 class="card-title text-secondary"><i class="bi bi-download me-2"></i>Export Options</h6>
+                                        <div class="d-grid gap-2">
+                                            <button class="btn btn-outline-primary btn-sm" onclick="exportAgentSchedule()">
+                                                <i class="bi bi-file-earmark-spreadsheet me-1"></i>Export as CSV
+                                            </button>
+                                            <button class="btn btn-outline-secondary btn-sm" onclick="printAgentSchedule()">
+                                                <i class="bi bi-printer me-1"></i>Print Schedule
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Detailed Analysis -->
+    <div class="row mb-4">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-graph-down me-2"></i>Detailed Analysis</h5>
+                </div>
+                <div class="card-body">
+                    <div id="detailedMetrics">
+                        <!-- Detailed metrics will be populated here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-download me-2"></i>Download Reports</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2" id="downloadLinks">
+                        <!-- Download links will be populated here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Loading State -->
+<div id="loadingResults" class="text-center py-5" style="display: none;">
+    <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Loading...</span>
+    </div>
+    <h5 class="mt-3">Loading Results...</h5>
+    <p class="text-muted">Please wait while we fetch the simulation data.</p>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let currentSimulationData = null;
+let currentScheduleData = [];
+let scheduleDisplayLimit = 50;
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Auto-load latest simulation if available
+    const lastSimulationId = '{% if last_simulation %}{{ last_simulation.id }}{% endif %}';
+    if (lastSimulationId) {
+        loadSimulationResults(lastSimulationId);
+    }
+});
+
+function loadSimulationResults(simulationId) {
+    document.getElementById('loadingResults').style.display = 'block';
+    document.getElementById('resultsDisplay').style.display = 'none';
+    
+    fetch(`/api/simulation/${simulationId}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                currentSimulationData = data;
+                currentScheduleData = data.schedule_preview || [];
+                displayResults(data);
+                showAlert('Results loaded successfully!', 'success');
+            } else {
+                showAlert('Error loading results: ' + data.error, 'error');
+            }
+        })
+        .catch(error => {
+            showAlert('Error loading results: ' + error.message, 'error');
+        })
+        .finally(() => {
+            document.getElementById('loadingResults').style.display = 'none';
+        });
+}
+
+function displayResults(data) {
+    // Show results display
+    document.getElementById('resultsDisplay').style.display = 'block';
+    
+    // Check if this is a no-solution case
+    if (data.status === 'NO_SOLUTION') {
+        displayNoSolutionResults(data);
+    } else {
+        displaySuccessfulResults(data);
+    }
+    
+    // Scroll to results
+    document.getElementById('resultsDisplay').scrollIntoView({ behavior: 'smooth' });
+}
+
+function displayNoSolutionResults(data) {
+    // Show error alert at the top
+    const resultsDisplay = document.getElementById('resultsDisplay');
+    const errorAlert = document.createElement('div');
+    errorAlert.className = 'alert alert-danger mb-4';
+    errorAlert.innerHTML = `
+        <h5 class="alert-heading"><i class="bi bi-exclamation-triangle me-2"></i>No Feasible Solution Found</h5>
+        <p class="mb-3">${data.error_details}</p>
+        <hr>
+        <h6 class="mb-2">Suggestions to make the problem feasible:</h6>
+        <ul class="mb-0">
+            ${data.suggestions.map(suggestion => `<li>${suggestion}</li>`).join('')}
+        </ul>
+    `;
+    resultsDisplay.insertBefore(errorAlert, resultsDisplay.firstChild);
+    
+    // Populate metrics cards with no-solution indicators
+    populateMetricsCards(data.metrics);
+    
+    // Show configuration used
+    displayConfigurationUsed(data.config_used);
+    
+    // Hide charts since there's no data
+    hideCharts();
+    
+    // Show empty schedule table with message
+    populateScheduleTable(data.schedule_preview, true);
+    
+    // Populate detailed analysis for no-solution case
+    populateNoSolutionAnalysis(data);
+    
+    // Populate download links (config and logs only)
+    populateDownloadLinks(data);
+}
+
+function displaySuccessfulResults(data) {
+    // Populate metrics cards
+    populateMetricsCards(data.metrics);
+    
+    // Create comprehensive charts using new chart data structures
+    if (data.chart_data) {
+        createStaffingAnalysisCharts(data.chart_data.staffing_analysis);
+        createGapAnalysisCharts(data.chart_data.gap_analysis);
+        createDayOffPatternsChart(data.chart_data.day_off_patterns);
+        createCoverageHeatmapChart(data.chart_data.coverage_heatmap);
+    }
+    
+    // Populate override summary report
+    populateOverrideSummary(data.violations_analysis);
+    
+    // Populate violations analysis table
+    populateViolationsTable(data.violations_analysis);
+    
+    // Populate schedule files grid
+    populateScheduleFilesGrid(data.files);
+    
+    // Populate detailed analysis
+    populateDetailedAnalysis(data.metrics);
+    
+    // Populate download links
+    populateDownloadLinks(data);
+}
+
+function displayConfigurationUsed(config) {
+    // Add configuration display section
+    const resultsDisplay = document.getElementById('resultsDisplay');
+    const configSection = document.createElement('div');
+    configSection.className = 'row mb-4';
+    configSection.innerHTML = `
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-gear me-2"></i>Configuration Used</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6 class="text-primary">Team Settings</h6>
+                            <table class="table table-sm">
+                                <tr><td>Number of Agents:</td><td><strong>${config.team?.num_agents || 'N/A'}</strong></td></tr>
+                                <tr><td>Work Days per Week:</td><td><strong>${config.team?.work_days_per_week || 'N/A'}</strong></td></tr>
+                                <tr><td>Hours per Day:</td><td><strong>${config.team?.hours_per_day || 'N/A'}</strong></td></tr>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-primary">Restrictions</h6>
+                            <table class="table table-sm">
+                                <tr><td>Consistent Patterns:</td><td><strong>${config.restrictions?.consistent_shift_patterns ? 'Yes' : 'No'}</strong></td></tr>
+                                <tr><td>Weekend Work:</td><td><strong>${config.restrictions?.weekend_work_allowed ? 'Allowed' : 'Not Allowed'}</strong></td></tr>
+                                <tr><td>Max Consecutive Days:</td><td><strong>${config.restrictions?.max_consecutive_work_days || 'N/A'}</strong></td></tr>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    // Insert after the error alert using a safer method
+    const alerts = resultsDisplay.querySelectorAll('.alert');
+    if (alerts.length > 0) {
+        // Use insertAdjacentElement to insert after the last alert
+        alerts[alerts.length - 1].insertAdjacentElement('afterend', configSection);
+    } else {
+        // If no alerts, prepend to resultsDisplay
+        if (resultsDisplay.firstChild) {
+            resultsDisplay.insertBefore(configSection, resultsDisplay.firstChild);
+        } else {
+            resultsDisplay.appendChild(configSection);
+        }
+    }
+}
+
+function hideCharts() {
+    const chartContainers = document.querySelectorAll('#resultsDisplay .row:has(canvas)');
+    chartContainers.forEach(container => {
+        container.style.display = 'none';
+    });
+}
+
+function populateNoSolutionAnalysis(data) {
+    const container = document.getElementById('detailedMetrics');
+    
+    const analysisHtml = `
+        <div class="alert alert-warning">
+            <h6 class="fw-bold text-warning"><i class="bi bi-exclamation-triangle me-2"></i>Constraint Analysis</h6>
+            <p>The optimization problem was over-constrained. Consider the following adjustments:</p>
+            <ul class="mb-0">
+                <li><strong>Increase Agent Count:</strong> Current: ${data.config_used.team?.num_agents || 'N/A'} agents</li>
+                <li><strong>Relax Work Pattern:</strong> Currently requires ${data.config_used.restrictions?.consistent_shift_patterns ? 'consistent' : 'flexible'} shift patterns</li>
+                <li><strong>Extend Work Week:</strong> Current: ${data.config_used.team?.work_days_per_week || 'N/A'} days per week</li>
+                <li><strong>Review Demand:</strong> Check if staffing requirements are realistic</li>
+            </ul>
+        </div>
+        <div class="row">
+            <div class="col-md-6">
+                <h6 class="fw-bold text-danger">Problem Diagnosis</h6>
+                <table class="table table-sm">
+                    <tr><td>Solution Status:</td><td><strong class="text-danger">INFEASIBLE</strong></td></tr>
+                    <tr><td>Solver Result:</td><td><strong>No solution found</strong></td></tr>
+                    <tr><td>Constraint Conflicts:</td><td><strong>Yes</strong></td></tr>
+                </table>
+            </div>
+            <div class="col-md-6">
+                <h6 class="fw-bold text-primary">Recommended Actions</h6>
+                <table class="table table-sm">
+                    <tr><td>Priority 1:</td><td><strong>Increase agent count</strong></td></tr>
+                    <tr><td>Priority 2:</td><td><strong>Relax shift constraints</strong></td></tr>
+                    <tr><td>Priority 3:</td><td><strong>Review demand profile</strong></td></tr>
+                </table>
+            </div>
+        </div>
+    `;
+    
+    container.innerHTML = analysisHtml;
+}
+
+function populateMetricsCards(metrics) {
+    const container = document.getElementById('metricsCards');
+    container.innerHTML = '';
+    
+    // Key metrics to display including weekend restriction metrics
+    const keyMetrics = [
+        {
+            title: 'Total Scheduled Hours',
+            value: metrics.total_scheduled_hours || 'N/A',
+            icon: 'clock',
+            color: 'primary'
+        },
+        {
+            title: 'Coverage Percentage',
+            value: metrics.coverage_percentage ? `${metrics.coverage_percentage.toFixed(1)}%` : 'N/A',
+            icon: 'shield-check',
+            color: 'success'
+        },
+        {
+            title: 'Weekend Compliance',
+            value: metrics.weekend_compliance ? `${metrics.weekend_compliance.toFixed(1)}%` : 'N/A',
+            icon: 'calendar-week',
+            color: metrics.weekend_compliance >= 90 ? 'success' : metrics.weekend_compliance >= 70 ? 'warning' : 'danger'
+        },
+        {
+            title: 'Staffing Efficiency',
+            value: metrics.efficiency_score ? `${metrics.efficiency_score.toFixed(1)}%` : 'N/A',
+            icon: 'speedometer2',
+            color: 'info'
+        }
+    ];
+    
+    // Add additional metrics in a second row
+    const additionalMetrics = [
+        {
+            title: 'Understaffing Hours',
+            value: metrics.total_understaffing_hours !== undefined && metrics.total_understaffing_hours !== null ? metrics.total_understaffing_hours : 'N/A',
+            icon: 'exclamation-triangle',
+            color: 'warning'
+        },
+        {
+            title: 'Overstaffing Hours',
+            value: metrics.total_overstaffing_hours || 'N/A',
+            icon: 'plus-circle',
+            color: 'info'
+        },
+        {
+            title: 'Weekend Violations',
+            value: metrics.weekend_violations || 'N/A',
+            icon: 'x-circle',
+            color: 'danger'
+        },
+        {
+            title: 'Shift Pattern Score',
+            value: metrics.shift_pattern_compliance ? `${metrics.shift_pattern_compliance.toFixed(1)}%` : 'N/A',
+            icon: 'arrow-repeat',
+            color: 'secondary'
+        }
+    ];
+    
+    // Combine all metrics
+    const allMetrics = [...keyMetrics, ...additionalMetrics];
+    
+    allMetrics.forEach(metric => {
+        const card = document.createElement('div');
+        card.className = 'col-lg-3 col-md-4 col-sm-6 mb-3';
+        card.innerHTML = `
+            <div class="card metric-card h-100">
+                <div class="card-body text-center">
+                    <i class="bi bi-${metric.icon} text-${metric.color} fs-1 mb-2"></i>
+                    <div class="metric-value text-${metric.color} fw-bold">${metric.value}</div>
+                    <div class="metric-label text-muted small">${metric.title}</div>
+                </div>
+            </div>
+        `;
+        container.appendChild(card);
+    });
+}
+
+// Chart.js Functions for Comprehensive Visualizations
+
+function createStaffingAnalysisCharts(allChartData) {
+    const container = document.getElementById('staffingAnalysisChartsContainer');
+    container.innerHTML = ''; // Clear previous charts
+    
+    const daysOfWeek = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+
+    daysOfWeek.forEach(day => {
+        const chartData = allChartData[day];
+        if (!chartData) return;
+
+        const colDiv = document.createElement('div');
+        colDiv.className = 'col-lg-6 col-md-12 mb-4'; // Two charts per row on large screens, one on medium/small
+        colDiv.innerHTML = `
+            <div class="card h-100">
+                <div class="card-header">
+                    <h6 class="mb-0">${day} Staffing Analysis</h6>
+                </div>
+                <div class="card-body">
+                    <canvas id="staffingAnalysisChart${day}" width="400" height="250"></canvas>
+                </div>
+            </div>
+        `;
+        container.appendChild(colDiv);
+
+        const ctx = document.getElementById(`staffingAnalysisChart${day}`).getContext('2d');
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: chartData.labels,
+                datasets: [
+                    {
+                        label: 'Required Staff',
+                        data: chartData.required,
+                        backgroundColor: 'rgba(0, 102, 204, 0.2)',
+                        borderColor: 'rgba(0, 102, 204, 1)',
+                        borderWidth: 2,
+                        fill: false
+                    },
+                    {
+                        label: 'Scheduled Staff',
+                        data: chartData.scheduled,
+                        backgroundColor: 'rgba(40, 167, 69, 0.2)',
+                        borderColor: 'rgba(40, 167, 69, 1)',
+                        borderWidth: 2,
+                        fill: false
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    title: {
+                        display: true,
+                        text: `${day} Hourly Staffing Requirements vs Scheduled`
+                    },
+                    legend: {
+                        position: 'top'
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'Number of Staff'
+                        }
+                    },
+                    x: {
+                        title: {
+                            display: true,
+                            text: 'Hour of Day'
+                        }
+                    }
+                }
+            }
+        });
+    });
+}
+
+function createGapAnalysisCharts(allChartData) {
+    const container = document.getElementById('gapAnalysisChartsContainer');
+    container.innerHTML = ''; // Clear previous charts
+
+    const daysOfWeek = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+
+    daysOfWeek.forEach(day => {
+        const chartData = allChartData[day];
+        if (!chartData) return;
+
+        const colDiv = document.createElement('div');
+        colDiv.className = 'col-lg-6 col-md-12 mb-4'; // Two charts per row on large screens, one on medium/small
+        colDiv.innerHTML = `
+            <div class="card h-100">
+                <div class="card-header">
+                    <h6 class="mb-0">${day} Staffing Gap Analysis</h6>
+                </div>
+                <div class="card-body">
+                    <canvas id="gapAnalysisChart${day}" width="400" height="250"></canvas>
+                </div>
+            </div>
+        `;
+        container.appendChild(colDiv);
+
+        const ctx = document.getElementById(`gapAnalysisChart${day}`).getContext('2d');
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: chartData.labels,
+                datasets: [
+                    {
+                        label: 'Understaffing',
+                        data: chartData.understaffing,
+                        backgroundColor: 'rgba(220, 53, 69, 0.7)',
+                        borderColor: 'rgba(220, 53, 69, 1)',
+                        borderWidth: 1
+                    },
+                    {
+                        label: 'Overstaffing',
+                        data: chartData.overstaffing,
+                        backgroundColor: 'rgba(255, 193, 7, 0.7)',
+                        borderColor: 'rgba(255, 193, 7, 1)',
+                        borderWidth: 1
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    title: {
+                        display: true,
+                        text: `${day} Hourly Staffing Gaps`
+                    },
+                    legend: {
+                        position: 'top'
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'Number of Staff'
+                        }
+                    },
+                    x: {
+                        title: {
+                            display: true,
+                            text: 'Hour of Day'
+                        }
+                    }
+                }
+            }
+        });
+    });
+}
+
+function createDayOffPatternsChart(chartData) {
+    if (!chartData) return;
+    
+    const ctx = document.getElementById('dayOffPatternsChart').getContext('2d');
+    
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: chartData.labels,
+            datasets: [{
+                label: 'Days Off Count',
+                data: chartData.counts,
+                backgroundColor: [
+                    'rgba(0, 102, 204, 0.7)',
+                    'rgba(40, 167, 69, 0.7)',
+                    'rgba(255, 193, 7, 0.7)',
+                    'rgba(220, 53, 69, 0.7)',
+                    'rgba(111, 66, 193, 0.7)',
+                    'rgba(253, 126, 20, 0.7)',
+                    'rgba(32, 201, 151, 0.7)'
+                ],
+                borderColor: [
+                    'rgba(0, 102, 204, 1)',
+                    'rgba(40, 167, 69, 1)',
+                    'rgba(255, 193, 7, 1)',
+                    'rgba(220, 53, 69, 1)',
+                    'rgba(111, 66, 193, 1)',
+                    'rgba(253, 126, 20, 1)',
+                    'rgba(32, 201, 151, 1)'
+                ],
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                title: {
+                    display: true,
+                    text: 'Day-off Distribution Patterns'
+                },
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    title: {
+                        display: true,
+                        text: 'Number of Agents'
+                    }
+                },
+                x: {
+                    title: {
+                        display: true,
+                        text: 'Day of Week'
+                    }
+                }
+            }
+        }
+    });
+}
+
+
+
+function createCoverageHeatmapChart(chartData) {
+    if (!chartData) return;
+    
+    const ctx = document.getElementById('coverageHeatmapChart').getContext('2d');
+    
+    // Create a proper heatmap using Chart.js bar chart with custom styling
+    // Transform the matrix data into a format suitable for visualization
+    const heatmapData = [];
+    const backgroundColors = [];
+    const borderColors = [];
+    const labels = [];
+    
+    // Create data points for each day-hour combination
+    chartData.days.forEach((day, dayIndex) => {
+        chartData.hours.forEach((hour, hourIndex) => {
+            const coverageRatio = chartData.coverage_matrix[dayIndex][hourIndex];
+            const required = chartData.demand_matrix[dayIndex][hourIndex];
+            const scheduled = required > 0 ? Math.round(coverageRatio * required) : 0;
+            
+            // Create a label for this data point
+            labels.push(`${day}-${hour}`);
+            heatmapData.push({
+                x: `${day}-${hour}`,
+                y: coverageRatio,
+                day: day,
+                hour: hour,
+                required: required,
+                scheduled: scheduled,
+                coverage: coverageRatio
+            });
+            
+            // Generate color based on coverage ratio
+            // Green for good coverage (>= 1.0), yellow for adequate (0.8-1.0), red for poor (<0.8)
+            let color;
+            if (coverageRatio >= 1.0) {
+                color = 'rgba(40, 167, 69, 0.8)'; // Green
+            } else if (coverageRatio >= 0.8) {
+                color = 'rgba(255, 193, 7, 0.8)'; // Yellow
+            } else {
+                color = 'rgba(220, 53, 69, 0.8)'; // Red
+            }
+            backgroundColors.push(color);
+            borderColors.push(color.replace('0.8', '1'));
+        });
+    });
+    
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Coverage Ratio',
+                data: heatmapData.map(item => item.y),
+                backgroundColor: backgroundColors,
+                borderColor: borderColors,
+                borderWidth: 1,
+                barThickness: 'flex',
+                maxBarThickness: 20
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            indexAxis: 'x',
+            plugins: {
+                title: {
+                    display: true,
+                    text: 'Coverage Heatmap - Staffing Coverage by Day and Hour'
+                },
+                legend: {
+                    display: false
+                },
+                tooltip: {
+                    callbacks: {
+                        title: function(context) {
+                            const dataIndex = context[0].dataIndex;
+                            const item = heatmapData[dataIndex];
+                            return `${item.day} - ${item.hour}:00`;
+                        },
+                        label: function(context) {
+                            const dataIndex = context.dataIndex;
+                            const item = heatmapData[dataIndex];
+                            
+                            return [
+                                `Required Staff: ${item.required}`,
+                                `Scheduled Staff: ${item.scheduled}`,
+                                `Coverage Ratio: ${item.coverage.toFixed(2)}`,
+                                `Status: ${item.coverage >= 1.0 ? 'Fully Covered' : item.coverage >= 0.8 ? 'Adequate' : 'Understaffed'}`
+                            ];
+                        }
+                    }
+                }
+            },
+            scales: {
+                x: {
+                    title: {
+                        display: true,
+                        text: 'Day - Hour'
+                    },
+                    ticks: {
+                        maxRotation: 90,
+                        minRotation: 45,
+                        callback: function(value, index) {
+                            const item = heatmapData[index];
+                            if (item) {
+                                // Show every 4th hour to avoid overcrowding
+                                const hourNum = parseInt(item.hour);
+                                if (hourNum % 4 === 0) {
+                                    return `${item.day.substring(0, 3)}-${item.hour}`;
+                                }
+                            }
+                            return '';
+                        }
+                    }
+                },
+                y: {
+                    beginAtZero: true,
+                    title: {
+                        display: true,
+                        text: 'Coverage Ratio'
+                    },
+                    ticks: {
+                        callback: function(value) {
+                            return value.toFixed(1);
+                        }
+                    }
+                }
+            }
+        }
+    });
+}
+
+// Override Summary Functions
+
+function populateOverrideSummary(violationsData) {
+    const container = document.getElementById('overrideSummaryContainer');
+    
+    if (!violationsData || !violationsData.override_summary || violationsData.override_summary.total_overrides === 0) {
+        container.innerHTML = `
+            <div class="alert alert-success">
+                <h6 class="alert-heading"><i class="bi bi-check-circle me-2"></i>No Constraint Overrides Detected</h6>
+                <p class="mb-0">All scheduling constraints have been satisfied without requiring any overrides. The optimization solution fully complies with all configured restrictions.</p>
+            </div>
+        `;
+        return;
+    }
+    
+    const overrideSummary = violationsData.override_summary;
+    const totalOverrides = overrideSummary.total_overrides || 0;
+    const affectedAgents = overrideSummary.affected_agents_count || 0;
+    const overrideTypes = overrideSummary.override_types || {};
+    const overrideReasons = overrideSummary.override_reasons || {};
+    const severityBreakdown = overrideSummary.severity_breakdown || {};
+    
+    // Create executive summary
+    const summaryHtml = `
+        <div class="alert alert-warning mb-4">
+            <h6 class="alert-heading"><i class="bi bi-shield-exclamation me-2"></i>Constraint Override Summary</h6>
+            <p class="mb-3">The scheduling optimization required <strong>${totalOverrides}</strong> constraint overrides affecting <strong>${affectedAgents}</strong> agents to achieve a feasible solution.</p>
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="text-center">
+                        <h4 class="text-warning mb-1">${totalOverrides}</h4>
+                        <small class="text-muted">Total Overrides</small>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="text-center">
+                        <h4 class="text-danger mb-1">${affectedAgents}</h4>
+                        <small class="text-muted">Agents Affected</small>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="text-center">
+                        <h4 class="text-info mb-1">${Object.keys(overrideTypes).length}</h4>
+                        <small class="text-muted">Constraint Types</small>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="text-center">
+                        <h4 class="text-secondary mb-1">${severityBreakdown.High || 0}</h4>
+                        <small class="text-muted">High Severity</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    // Create override types breakdown
+    const overrideTypesHtml = `
+        <div class="row mb-4">
+            <div class="col-lg-6">
+                <h6 class="fw-bold text-primary mb-3"><i class="bi bi-list-ul me-2"></i>Override Types Breakdown</h6>
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Constraint Type</th>
+                                <th class="text-center">Count</th>
+                                <th class="text-center">Agents</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${Object.entries(overrideTypes).map(([type, data]) => `
+                                <tr>
+                                    <td>
+                                        <span class="badge bg-secondary me-2">${type}</span>
+                                        <small class="text-muted d-block">${data.description || 'No description'}</small>
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="badge bg-warning">${data.count}</span>
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="badge bg-info">${data.agents_count || 0}</span>
+                                    </td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <h6 class="fw-bold text-primary mb-3"><i class="bi bi-exclamation-triangle me-2"></i>Override Reasons</h6>
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Reason Category</th>
+                                <th class="text-center">Occurrences</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${Object.entries(overrideReasons).map(([reason, data]) => `
+                                <tr>
+                                    <td>
+                                        <strong>${reason}</strong>
+                                        ${data.examples && data.examples.length > 0 ? `
+                                            <small class="text-muted d-block">
+                                                Example: ${data.examples[0].substring(0, 60)}${data.examples[0].length > 60 ? '...' : ''}
+                                            </small>
+                                        ` : ''}
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="badge bg-warning">${data.count}</span>
+                                    </td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    // Create severity breakdown chart
+    const severityHtml = `
+        <div class="row">
+            <div class="col-12">
+                <h6 class="fw-bold text-primary mb-3"><i class="bi bi-bar-chart me-2"></i>Severity Distribution</h6>
+                <div class="row">
+                    ${Object.entries(severityBreakdown).map(([severity, count]) => {
+                        if (count === 0) return '';
+                        const colorClass = severity === 'High' ? 'danger' : severity === 'Medium' ? 'warning' : severity === 'Low' ? 'info' : 'secondary';
+                        const percentage = totalOverrides > 0 ? ((count / totalOverrides) * 100).toFixed(1) : 0;
+                        return `
+                            <div class="col-md-3 mb-3">
+                                <div class="card border-${colorClass}">
+                                    <div class="card-body text-center">
+                                        <h4 class="text-${colorClass} mb-1">${count}</h4>
+                                        <h6 class="card-title text-${colorClass}">${severity}</h6>
+                                        <small class="text-muted">${percentage}% of total</small>
+                                        <div class="progress mt-2" style="height: 6px;">
+                                            <div class="progress-bar bg-${colorClass}" style="width: ${percentage}%"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            </div>
+        </div>
+    `;
+    
+    // Recommendations based on override patterns
+    const recommendationsHtml = `
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="alert alert-info">
+                    <h6 class="fw-bold text-info"><i class="bi bi-lightbulb me-2"></i>Optimization Recommendations</h6>
+                    <ul class="mb-0">
+                        ${totalOverrides > 10 ? '<li><strong>High Override Count:</strong> Consider relaxing constraint settings or increasing agent pool size</li>' : ''}
+                        ${severityBreakdown.High > 0 ? '<li><strong>High Severity Overrides:</strong> Review critical constraint violations and adjust configuration</li>' : ''}
+                        ${Object.keys(overrideTypes).includes('Weekend Work Restriction') ? '<li><strong>Weekend Coverage Issues:</strong> Consider hiring weekend-specific agents or adjusting weekend policies</li>' : ''}
+                        ${Object.keys(overrideTypes).includes('Work Days Per Week') ? '<li><strong>Work Days Conflicts:</strong> Review work days per week settings for better balance</li>' : ''}
+                        ${Object.keys(overrideTypes).includes('Consistent Shift Pattern') ? '<li><strong>Shift Pattern Issues:</strong> Consider allowing more flexible shift patterns</li>' : ''}
+                        <li><strong>Monitor Impact:</strong> Track how these overrides affect agent satisfaction and operational efficiency</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    container.innerHTML = summaryHtml + overrideTypesHtml + severityHtml + recommendationsHtml;
+}
+
+// Violations Analysis Functions
+
+function populateViolationsTable(violationsData) {
+    const container = document.getElementById('violationsTableContainer');
+    
+    if (!violationsData || violationsData.total_violations === 0) {
+        container.innerHTML = `
+            <div class="alert alert-success">
+                <h6 class="alert-heading"><i class="bi bi-check-circle me-2"></i>No Constraint Violations Found</h6>
+                <p class="mb-0">All scheduling constraints have been satisfied successfully.</p>
+            </div>
+        `;
+        return;
+    }
+    
+    // Safely access properties with fallbacks
+    const totalViolations = violationsData.total_violations || 0;
+    const totalAgentsAffected = violationsData.total_agents_affected || violationsData.agents_affected?.length || 0;
+    const violationDetails = violationsData.violation_details || [];
+    
+    // Create violations summary with safe property access
+    const summaryHtml = `
+        <div class="alert alert-warning mb-3">
+            <h6 class="alert-heading"><i class="bi bi-exclamation-triangle me-2"></i>Constraint Violations Detected</h6>
+            <p class="mb-2">Found <strong>${totalViolations}</strong> constraint violations across <strong>${totalAgentsAffected}</strong> agents.</p>
+            <div class="row">
+                <div class="col-md-6">
+                    <small><strong>Total Violations:</strong> ${totalViolations}</small>
+                </div>
+                <div class="col-md-6">
+                    <small><strong>Agents Affected:</strong> ${totalAgentsAffected}</small>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    // Create violations table
+    const tableHtml = `
+        <div class="table-responsive">
+            <table class="table table-striped table-hover">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Agent ID</th>
+                        <th>Violation Type</th>
+                        <th>Description</th>
+                        <th>Constraint Setting</th>
+                        <th>Current Value</th>
+                        <th>Override Rule Used</th>
+                        <th>Severity</th>
+                    </tr>
+                </thead>
+                <tbody id="violationsTableBody">
+                    <!-- Violations will be populated here -->
+                </tbody>
+            </table>
+        </div>
+    `;
+    
+    container.innerHTML = summaryHtml + tableHtml;
+    
+    // Populate table rows with safe property access
+    const tbody = document.getElementById('violationsTableBody');
+    
+    if (violationDetails && violationDetails.length > 0) {
+        violationDetails.forEach(violation => {
+            const row = document.createElement('tr');
+            
+            // Safely access violation properties with fallbacks
+            const agentId = violation.agent_id || 'Unknown';
+            const violationType = violation.constraint_type || 'Unknown';
+            const description = violation.violation_description || 'No description available';
+            const constraintSetting = violation.constraint_setting || 'Not specified';
+            const actualValue = violation.actual_value || 'Unknown';
+            const severity = violation.severity || 'Unknown';
+            
+            // Determine severity badge
+            const severityBadge = getSeverityBadge(severity);
+            
+            row.innerHTML = `
+                <td><code>${agentId}</code></td>
+                <td><span class="badge bg-secondary">${violationType}</span></td>
+                <td>${description}</td>
+                <td><strong>${constraintSetting}</strong></td>
+                <td><span class="text-danger">${actualValue}</span></td>
+                <td>${getOverrideRuleBadge(violation.override_rule_used)}</td>
+                <td>${severityBadge}</td>
+            `;
+            
+            tbody.appendChild(row);
+        });
+    } else {
+        // Show message if no violation details are available
+        const row = document.createElement('tr');
+        row.innerHTML = `
+            <td colspan="7" class="text-center py-3">
+                <i class="bi bi-info-circle text-muted"></i>
+                <span class="text-muted ms-2">No detailed violation information available</span>
+            </td>
+        `;
+        tbody.appendChild(row);
+    }
+}
+
+function getSeverityBadge(severity) {
+    if (!severity) {
+        return '<span class="badge bg-secondary">Unknown</span>';
+    }
+    
+    switch (severity.toLowerCase()) {
+        case 'high':
+            return '<span class="badge bg-danger">High</span>';
+        case 'medium':
+            return '<span class="badge bg-warning">Medium</span>';
+        case 'low':
+            return '<span class="badge bg-info">Low</span>';
+        case 'info':
+            return '<span class="badge bg-info">Info</span>';
+        default:
+            return '<span class="badge bg-secondary">Unknown</span>';
+    }
+}
+
+function getOverrideRuleBadge(overrideRule) {
+    if (!overrideRule || overrideRule === 'None' || overrideRule === 'N/A') {
+        return '<span class="badge bg-light text-dark">No Override</span>';
+    }
+    
+    // Handle weekend override rules specifically
+    switch (overrideRule) {
+        case 'allow_coverage_override':
+            return '<span class="badge bg-warning text-dark" title="Coverage Override: System overrode weekend restriction to meet minimum staffing requirements">Coverage Override</span>';
+        case 'distribute_by_demand':
+            return '<span class="badge bg-info text-white" title="Demand Distribution: System distributed weekend work based on demand patterns">Demand Distribution</span>';
+        case 'enable_distribution_balancing':
+            return '<span class="badge bg-primary text-white" title="Distribution Balancing: System balanced weekend work distribution across eligible agents">Distribution Balancing</span>';
+        case 'require_consecutive_days_off':
+            return '<span class="badge bg-secondary text-white" title="Consecutive Days Off: System ensured consecutive days off requirement">Consecutive Days Off</span>';
+        default:
+            // For any other override rules, display them generically
+            return `<span class="badge bg-dark text-white" title="Override Rule: ${overrideRule}">${overrideRule.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}</span>`;
+    }
+}
+
+// Schedule Files and Preview Functions
+
+function populateScheduleFilesGrid(files) {
+    const container = document.getElementById('scheduleFilesGrid');
+    container.innerHTML = '';
+    
+    if (!files || files.length === 0) {
+        container.innerHTML = `
+            <div class="col-12 text-center py-4">
+                <i class="bi bi-file-earmark text-muted fs-1"></i>
+                <p class="text-muted mt-2">No schedule files available</p>
+            </div>
+        `;
+        return;
+    }
+    
+    // Filter for schedule-related files
+    const scheduleFiles = files.filter(file =>
+        file.name.includes('schedule') ||
+        file.name.includes('agent') ||
+        file.name.endsWith('.csv')
+    );
+    
+    scheduleFiles.forEach(file => {
+        const fileCard = document.createElement('div');
+        fileCard.className = 'col-md-4 mb-3';
+        
+        const fileIcon = getFileIcon(file.name);
+        const fileSize = formatFileSize(file.size);
+        
+        fileCard.innerHTML = `
+            <div class="card h-100">
+                <div class="card-body text-center">
+                    <i class="bi bi-${fileIcon} text-primary fs-1 mb-2"></i>
+                    <h6 class="card-title">${file.name}</h6>
+                    <p class="card-text text-muted small">${fileSize}</p>
+                    <button class="btn btn-outline-primary btn-sm" onclick="downloadFile('${currentSimulationData.simulation_id}', '${file.name}')">
+                        <i class="bi bi-download me-1"></i>Download
+                    </button>
+                </div>
+            </div>
+        `;
+        
+        container.appendChild(fileCard);
+    });
+}
+
+function getFileIcon(filename) {
+    if (filename.endsWith('.csv')) return 'file-earmark-spreadsheet';
+    if (filename.endsWith('.json')) return 'file-earmark-code';
+    if (filename.endsWith('.html')) return 'file-earmark-text';
+    if (filename.endsWith('.txt')) return 'file-earmark-text';
+    return 'file-earmark';
+}
+
+function formatFileSize(bytes) {
+    if (!bytes) return 'Unknown size';
+    if (bytes < 1024) return bytes + ' B';
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+    return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+}
+
+function toggleSchedulePreview() {
+    const previewArea = document.getElementById('schedulePreviewArea');
+    const isVisible = previewArea.style.display !== 'none';
+    
+    if (isVisible) {
+        previewArea.style.display = 'none';
+    } else {
+        previewArea.style.display = 'block';
+        // Populate schedule table if not already done
+        if (currentScheduleData && currentScheduleData.length > 0) {
+            populateScheduleTable(currentScheduleData);
+        }
+    }
+}
+
+function populateScheduleTable(scheduleData, isNoSolution = false) {
+    const tbody = document.getElementById('scheduleTableBody');
+    tbody.innerHTML = '';
+    
+    if (isNoSolution || scheduleData.length === 0) {
+        // Show message for no schedule data
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td colspan="4" class="text-center py-4">
+                <i class="bi bi-calendar-x text-muted fs-1"></i>
+                <div class="mt-2">
+                    <strong>No Schedule Generated</strong>
+                    <br>
+                    <small class="text-muted">
+                        ${isNoSolution ? 'The solver could not find a feasible solution.' : 'No schedule data available.'}
+                    </small>
+                </div>
+            </td>
+        `;
+        tbody.appendChild(tr);
+        
+        // Hide load more button
+        document.getElementById('scheduleLoadMore').style.display = 'none';
+        return;
+    }
+    
+    const displayData = scheduleData.slice(0, scheduleDisplayLimit);
+    
+    displayData.forEach(row => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td>${row.DayOfWeek || row.Day || 'N/A'}</td>
+            <td>${row.StartTime || 'N/A'}</td>
+            <td>${row.EndTime || 'N/A'}</td>
+            <td><code>${row.Assignment || 'N/A'}</code></td>
+        `;
+        tbody.appendChild(tr);
+    });
+    
+    // Show load more button if there are more rows
+    const loadMoreBtn = document.getElementById('scheduleLoadMore');
+    if (scheduleData.length > scheduleDisplayLimit) {
+        loadMoreBtn.style.display = 'block';
+    } else {
+        loadMoreBtn.style.display = 'none';
+    }
+}
+
+function loadMoreScheduleRows() {
+    scheduleDisplayLimit += 50;
+    populateScheduleTable(currentScheduleData);
+}
+
+function populateDetailedAnalysis(metrics) {
+    const container = document.getElementById('detailedMetrics');
+    
+    const analysisHtml = `
+        <div class="row">
+            <div class="col-md-6">
+                <h6 class="fw-bold text-primary">Optimization Results</h6>
+                <table class="table table-sm">
+                    <tr><td>Total Scheduled Hours:</td><td><strong>${metrics.total_scheduled_hours || 'N/A'}</strong></td></tr>
+                    <tr><td>Coverage Percentage:</td><td><strong>${metrics.coverage_percentage ? metrics.coverage_percentage.toFixed(2) + '%' : 'N/A'}</strong></td></tr>
+                    <tr><td>Efficiency Score:</td><td><strong>${metrics.efficiency_score ? metrics.efficiency_score.toFixed(2) + '%' : 'N/A'}</strong></td></tr>
+                    <tr><td>Total Agents Scheduled:</td><td><strong>${metrics.total_agents !== undefined && metrics.total_agents !== null ? metrics.total_agents : 'N/A'}</strong></td></tr>
+                </table>
+            </div>
+            <div class="col-md-6">
+                <h6 class="fw-bold text-primary">Constraint Compliance</h6>
+                <table class="table table-sm">
+                    <tr><td>Work Days Compliance:</td><td><strong>${metrics.work_days_compliance ? metrics.work_days_compliance.toFixed(1) + '%' : 'N/A'}</strong></td></tr>
+                    <tr><td>Shift Pattern Compliance:</td><td><strong>${metrics.shift_pattern_compliance ? metrics.shift_pattern_compliance.toFixed(1) + '%' : 'N/A'}</strong></td></tr>
+                    <tr><td>Weekend Rules Compliance:</td><td><strong class="${getComplianceColor(metrics.weekend_compliance)}">${metrics.weekend_compliance ? metrics.weekend_compliance.toFixed(1) + '%' : 'N/A'}</strong></td></tr>
+                    <tr><td>Consecutive Days Compliance:</td><td><strong>${metrics.consecutive_days_compliance ? metrics.consecutive_days_compliance.toFixed(1) + '%' : 'N/A'}</strong></td></tr>
+                </table>
+            </div>
+        </div>
+        
+        <div class="row mt-4">
+            <div class="col-md-6">
+                <h6 class="fw-bold text-warning">Staffing Gaps</h6>
+                <table class="table table-sm">
+                    <tr><td>Total Understaffing Hours:</td><td><strong class="text-warning">${metrics.total_understaffing_hours !== undefined && metrics.total_understaffing_hours !== null ? metrics.total_understaffing_hours : 'N/A'}</strong></td></tr>
+                    <tr><td>Total Overstaffing Hours:</td><td><strong class="text-info">${metrics.total_overstaffing_hours !== undefined && metrics.total_overstaffing_hours !== null ? metrics.total_overstaffing_hours : 'N/A'}</strong></td></tr>
+                    <tr><td>Peak Understaffing:</td><td><strong>${metrics.peak_understaffing !== undefined && metrics.peak_understaffing !== null ? metrics.peak_understaffing : 'N/A'}</strong></td></tr>
+                    <tr><td>Peak Overstaffing:</td><td><strong>${metrics.peak_overstaffing !== undefined && metrics.peak_overstaffing !== null ? metrics.peak_overstaffing : 'N/A'}</strong></td></tr>
+                </table>
+            </div>
+            <div class="col-md-6">
+                <h6 class="fw-bold text-danger">Weekend Restriction Analysis</h6>
+                <table class="table table-sm">
+                    <tr><td>Weekend Violations:</td><td><strong class="text-danger">${metrics.weekend_violations || 'N/A'}</strong></td></tr>
+                    <tr><td>Agents Working Weekends:</td><td><strong>${metrics.agents_working_weekends || 'N/A'}</strong></td></tr>
+                    <tr><td>Weekend Coverage Rate:</td><td><strong>${metrics.weekend_coverage_rate ? metrics.weekend_coverage_rate.toFixed(1) + '%' : 'N/A'}</strong></td></tr>
+                    <tr><td>Weekend Shift Distribution:</td><td><strong>${metrics.weekend_shift_balance || 'N/A'}</strong></td></tr>
+                </table>
+            </div>
+        </div>
+        
+        ${metrics.weekend_violations > 0 ? `
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="alert alert-warning">
+                    <h6 class="fw-bold text-warning"><i class="bi bi-exclamation-triangle me-2"></i>Weekend Restriction Violations Detected</h6>
+                    <p class="mb-2">Found <strong>${metrics.weekend_violations}</strong> weekend restriction violations. Consider the following actions:</p>
+                    <ul class="mb-0">
+                        <li><strong>Review Agent Preferences:</strong> Check if weekend work restrictions are properly configured</li>
+                        <li><strong>Adjust Staffing Requirements:</strong> Consider reducing weekend demand or increasing agent pool</li>
+                        <li><strong>Implement Rotation Policy:</strong> Distribute weekend work more evenly among eligible agents</li>
+                        <li><strong>Add Weekend-Only Agents:</strong> Consider hiring agents specifically for weekend coverage</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        ` : ''}
+    `;
+    
+    container.innerHTML = analysisHtml;
+}
+
+function getComplianceColor(compliance) {
+    if (!compliance) return '';
+    if (compliance >= 95) return 'text-success';
+    if (compliance >= 80) return 'text-warning';
+    return 'text-danger';
+}
+
+function populateDownloadLinks(data) {
+    const container = document.getElementById('downloadLinks');
+    
+    const links = [
+        { name: 'Optimized Schedule (CSV)', file: 'optimized_schedule.csv', icon: 'file-earmark-spreadsheet' },
+        { name: 'Metrics Report (JSON)', file: 'metrics.json', icon: 'file-earmark-code' },
+        { name: 'Configuration Used', file: 'config.json', icon: 'gear' }
+    ];
+    
+    if (data.has_html_report) {
+        links.push({ name: 'HTML Report', file: 'scheduling_report.html', icon: 'file-earmark-text' });
+    }
+    
+    container.innerHTML = '';
+    links.forEach(link => {
+        const button = document.createElement('button');
+        button.className = 'btn btn-outline-primary btn-sm';
+        button.innerHTML = `<i class="bi bi-${link.icon} me-1"></i>${link.name}`;
+        button.onclick = () => downloadFile(data.simulation_id, link.file);
+        container.appendChild(button);
+    });
+}
+
+function downloadFile(simulationId, filename) {
+    window.open(`/download/${simulationId}/${filename}`, '_blank');
+}
+
+function downloadSimulation(simulationId) {
+    // This would trigger a download of all simulation files as a ZIP
+    showAlert('Full simulation download feature coming soon!', 'info');
+}
+
+function exportSchedule() {
+    if (!currentScheduleData || currentScheduleData.length === 0) {
+        showAlert('No schedule data to export.', 'warning');
+        return;
+    }
+    
+    // Convert to CSV
+    const headers = ['DayOfWeek', 'StartTime', 'EndTime', 'Assignment'];
+    const csvContent = [
+        headers.join(','),
+        ...currentScheduleData.map(row => 
+            headers.map(header => row[header] || '').join(',')
+        )
+    ].join('\n');
+    
+    // Download CSV
+    const blob = new Blob([csvContent], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `schedule_export_${new Date().toISOString().slice(0, 10)}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+    
+    showAlert('Schedule exported successfully!', 'success');
+}
+
+function toggleFullSchedule() {
+    if (scheduleDisplayLimit >= currentScheduleData.length) {
+        scheduleDisplayLimit = 50;
+    } else {
+        scheduleDisplayLimit = currentScheduleData.length;
+    }
+    populateScheduleTable(currentScheduleData);
+}
+
+// Agent Schedule Panel Functions
+
+function toggleAgentSchedulePanel() {
+    const panel = document.getElementById('agentSchedulePanel');
+    const btn = document.getElementById('toggleAgentScheduleBtn');
+    const chevron = document.getElementById('agentScheduleChevron');
+    
+    if (panel.style.display === 'none') {
+        // Show panel with slide-down animation
+        panel.style.display = 'block';
+        panel.style.opacity = '0';
+        panel.style.transform = 'translateY(-20px)';
+        
+        // Trigger animation
+        setTimeout(() => {
+            panel.style.transition = 'all 0.3s ease-in-out';
+            panel.style.opacity = '1';
+            panel.style.transform = 'translateY(0)';
+        }, 10);
+        
+        // Update button
+        btn.innerHTML = '<i class="bi bi-chevron-up me-1" id="agentScheduleChevron"></i>Hide Agent Schedules';
+        
+        // Populate table if data is available
+        if (currentSimulationData && currentSimulationData.agent_schedule_data) {
+            populateAgentScheduleTable(currentSimulationData.agent_schedule_data);
+        }
+    } else {
+        // Hide panel with slide-up animation
+        panel.style.transition = 'all 0.3s ease-in-out';
+        panel.style.opacity = '0';
+        panel.style.transform = 'translateY(-20px)';
+        
+        setTimeout(() => {
+            panel.style.display = 'none';
+        }, 300);
+        
+        // Update button
+        btn.innerHTML = '<i class="bi bi-chevron-down me-1" id="agentScheduleChevron"></i>Show Agent Schedules';
+    }
+}
+
+function populateAgentScheduleTable(agentScheduleData) {
+    const tbody = document.getElementById('agentScheduleTableBody');
+    tbody.innerHTML = '';
+    
+    if (!agentScheduleData || agentScheduleData.length === 0) {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td colspan="12" class="text-center py-4">
+                <i class="bi bi-people text-muted fs-1"></i>
+                <div class="mt-2">
+                    <strong>No Agent Schedule Data Available</strong>
+                    <br>
+                    <small class="text-muted">Agent schedule data could not be generated from the current simulation results.</small>
+                </div>
+            </td>
+        `;
+        tbody.appendChild(tr);
+        return;
+    }
+    
+    // Sort agents by ID for consistent display
+    const sortedAgents = agentScheduleData.sort((a, b) => {
+        const aId = parseInt(a.agent_id) || 0;
+        const bId = parseInt(b.agent_id) || 0;
+        return aId - bId;
+    });
+    
+    sortedAgents.forEach(agent => {
+        const tr = document.createElement('tr');
+        
+        // Get weekend pattern badge
+        const weekendPatternBadge = getWeekendPatternBadge(agent.weekend_pattern);
+        
+        tr.innerHTML = `
+            <td><code>${agent.agent_id}</code></td>
+            <td><strong>${agent.start_time}</strong></td>
+            <td><strong>${agent.end_time}</strong></td>
+            <td class="text-center">${getDayIndicator(agent.saturday)}</td>
+            <td class="text-center">${getDayIndicator(agent.sunday)}</td>
+            <td class="text-center">${getDayIndicator(agent.monday)}</td>
+            <td class="text-center">${getDayIndicator(agent.tuesday)}</td>
+            <td class="text-center">${getDayIndicator(agent.wednesday)}</td>
+            <td class="text-center">${getDayIndicator(agent.thursday)}</td>
+            <td class="text-center">${getDayIndicator(agent.friday)}</td>
+            <td class="text-center"><span class="badge bg-info">${agent.total_work_days}</span></td>
+            <td>${weekendPatternBadge}</td>
+        `;
+        
+        tbody.appendChild(tr);
+    });
+    
+    // Add summary row
+    const summaryTr = document.createElement('tr');
+    summaryTr.className = 'table-secondary fw-bold';
+    
+    const totalAgents = agentScheduleData.length;
+    const avgWorkDays = (agentScheduleData.reduce((sum, agent) => sum + agent.total_work_days, 0) / totalAgents).toFixed(1);
+    const weekendWorkers = agentScheduleData.filter(agent =>
+        agent.weekend_pattern === 'Full Weekend' || agent.weekend_pattern === 'Partial Weekend'
+    ).length;
+    
+    summaryTr.innerHTML = `
+        <td colspan="10" class="text-end">
+            <strong>Summary: ${totalAgents} agents, ${avgWorkDays} avg work days, ${weekendWorkers} weekend workers</strong>
+        </td>
+        <td class="text-center"><span class="badge bg-secondary">${avgWorkDays}</span></td>
+        <td><span class="badge bg-warning">${weekendWorkers} weekend</span></td>
+    `;
+    
+    tbody.appendChild(summaryTr);
+}
+
+function getDayIndicator(dayValue) {
+    if (dayValue === '1') {
+        return '<span class="badge bg-success">1</span>';
+    } else {
+        return '<span class="text-muted">0</span>';
+    }
+}
+
+function getWeekendPatternBadge(pattern) {
+    switch (pattern) {
+        case 'Full Weekend':
+            return '<span class="badge bg-success">Full Weekend</span>';
+        case 'Partial Weekend':
+            return '<span class="badge bg-warning">Partial Weekend</span>';
+        case 'Split Consecutive':
+            return '<span class="badge bg-info">Split Consecutive</span>';
+        default:
+            return '<span class="badge bg-light text-dark">No Pattern</span>';
+    }
+}
+
+function exportAgentSchedule() {
+    if (!currentSimulationData || !currentSimulationData.agent_schedule_data || currentSimulationData.agent_schedule_data.length === 0) {
+        showAlert('No agent schedule data to export.', 'warning');
+        return;
+    }
+    
+    const agentData = currentSimulationData.agent_schedule_data;
+    
+    // Create CSV headers
+    const headers = [
+        'Agent ID', 'Start Time', 'End Time',
+        'Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday',
+        'Total Work Days', 'Weekend Pattern'
+    ];
+    
+    // Create CSV content
+    const csvContent = [
+        headers.join(','),
+        ...agentData.map(agent => [
+            agent.agent_id,
+            agent.start_time,
+            agent.end_time,
+            agent.saturday,
+            agent.sunday,
+            agent.monday,
+            agent.tuesday,
+            agent.wednesday,
+            agent.thursday,
+            agent.friday,
+            agent.total_work_days,
+            `"${agent.weekend_pattern}"`
+        ].join(','))
+    ].join('\n');
+    
+    // Download CSV
+    const blob = new Blob([csvContent], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `agent_schedule_${currentSimulationData.simulation_id}_${new Date().toISOString().slice(0, 10)}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+    
+    showAlert('Agent schedule exported successfully!', 'success');
+}
+
+function printAgentSchedule() {
+    const panel = document.getElementById('agentSchedulePanel');
+    if (panel.style.display === 'none') {
+        showAlert('Please open the agent schedule panel first.', 'warning');
+        return;
+    }
+    
+    // Create a new window for printing
+    const printWindow = window.open('', '_blank');
+    const table = document.getElementById('agentScheduleTable').outerHTML;
+    
+    printWindow.document.write(`
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <title>Agent Schedule - ${currentSimulationData ? currentSimulationData.simulation_id : 'Unknown'}</title>
+            <style>
+                body { font-family: Arial, sans-serif; margin: 20px; }
+                table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+                th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+                th { background-color: #f2f2f2; font-weight: bold; }
+                .text-center { text-align: center; }
+                .badge { padding: 2px 6px; border-radius: 3px; font-size: 0.8em; }
+                .bg-success { background-color: #28a745; color: white; }
+                .bg-warning { background-color: #ffc107; color: black; }
+                .bg-info { background-color: #17a2b8; color: white; }
+                .bg-light { background-color: #f8f9fa; color: black; }
+                .text-muted { color: #6c757d; }
+                h1 { color: #333; border-bottom: 2px solid #007bff; padding-bottom: 10px; }
+                @media print { body { margin: 0; } }
+            </style>
+        </head>
+        <body>
+            <h1>Agent Schedule Report</h1>
+            <p><strong>Simulation ID:</strong> ${currentSimulationData ? currentSimulationData.simulation_id : 'Unknown'}</p>
+            <p><strong>Generated:</strong> ${new Date().toLocaleString()}</p>
+            ${table}
+        </body>
+        </html>
+    `);
+    
+    printWindow.document.close();
+    printWindow.focus();
+    printWindow.print();
+    printWindow.close();
+    
+    showAlert('Print dialog opened successfully!', 'success');
+}
+</script>
+{% endblock %}

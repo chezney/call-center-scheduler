@@ -1,0 +1,89 @@
+{
+    "scenario": {
+        "name": "IDP_Standard_Solver_Demo",
+        "forecast_data_path": "idp_forecast.csv",
+        "start_times_path": "start_times.csv",
+        "description": "Comparison run using standard MinimizePenalties strategy with IDP forecast data"
+    },
+    "configuration": {
+        "constants": {
+            "shift_length": 480,
+            "max_shifts_per_day": 1,
+            "min_staff_per_shift": 1,
+            "operational_start_time_minutes": 360,
+            "operational_end_time_minutes": 1320,
+            "min_staff_per_interval": 1,
+            "start_of_week": "Monday"
+        },
+        "pattern_distribution": {
+            "use_dynamic_weights": false,
+            "default_pattern_weights": {
+                "morning": 0.3,
+                "afternoon": 0.4,
+                "night": 0.3
+            }
+        },
+        "demand_analysis": {
+            "forecast_horizon_days": 7,
+            "demand_smoothing_factor": 0.3
+        },
+        "shift_scoring": {
+            "preference_score_weight": 0.6,
+            "cost_score_weight": 0.4
+        },
+        "optimization": {
+            "iterations": 150,
+            "solver_timeout_seconds": 600,
+            "objective_function": "minimize_understaffing",
+            "overstaffing_penalty": 0.2,
+            "optimization_strategy": "MinimizePenalties",
+            "smoothing_penalty_weight": 0.8
+        },
+        "fte": {
+            "total_fte": 85
+        },
+        "team": {
+            "team_size": 15,
+            "enable_team_constraints": false
+        },
+        "additional_parameters": {
+            "notes": "Standard solver comparison using single-stage MinimizePenalties optimization strategy."
+        }
+    },
+    "restrictions": {
+        "work_days_per_week": {
+            "type": "work_days_per_week",
+            "enabled": true,
+            "min_days": 5,
+            "max_days": 5
+        },
+        "consecutive_days": {
+            "type": "consecutive_days",
+            "enabled": false,
+            "max_consecutive_work_days": 5,
+            "min_consecutive_days_off": 1
+        },
+        "shift_patterns": {
+            "type": "shift_patterns",
+            "enabled": false,
+            "forbidden_transitions": [],
+            "min_hours_between_shifts": 8
+        },
+        "weekend_work": {
+            "type": "weekend_work",
+            "enabled": false,
+            "max_weekend_days": 1,
+            "weekend_days": [
+                "Saturday",
+                "Sunday"
+            ]
+        },
+        "consistent_shift_pattern": {
+            "type": "consistent_shift_pattern",
+            "enabled": false,
+            "enforce_same_start_time": true,
+            "enforce_same_end_time": true,
+            "allow_partial_week_patterns": false
+        }
+    }
+}

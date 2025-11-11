@@ -1,0 +1,30 @@
+# Flask Web Framework
+Flask==2.3.3
+Werkzeug==2.3.7
+
+# Template Engine (included with Flask but listed for clarity)
+Jinja2==3.1.2
+
+# Data Processing
+pandas==2.0.3
+numpy==1.24.3
+
+# Configuration and Validation
+pydantic==2.4.2
+
+# Date/Time Handling
+python-dateutil==2.8.2
+
+# JSON Handling (built-in, but some extensions)
+jsonschema==4.19.1
+
+# File Upload Security
+secure-filename==0.1
+
+# Development and Testing (optional)
+python-dotenv==1.0.0
+
+# Additional utilities that might be needed
+click==8.1.7
+itsdangerous==2.1.2
+MarkupSafe==2.1.3

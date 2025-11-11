@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Violations JavaScript Fix</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container mt-4">
+        <h2>Test Violations Table JavaScript Fix</h2>
+        <div id="violations-section">
+            <h4>Constraint Violations Analysis</h4>
+            <div id="violations-summary" class="mb-3"></div>
+            <div class="table-responsive">
+                <table class="table table-striped" id="violations-table">
+                    <thead>
+                        <tr>
+                            <th>Constraint Type</th>
+                            <th>Agent ID</th>
+                            <th>Violation Description</th>
+                            <th>Severity</th>
+                            <th>Constraint Setting</th>
+                            <th>Actual Value</th>
+                            <th>Expected Range</th>
+                        </tr>
+                    </thead>
+                    <tbody id="violations-table-body">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <div class="mt-4">
+            <button class="btn btn-primary" onclick="testWithValidData()">Test with Valid Data</button>
+            <button class="btn btn-warning" onclick="testWithMissingData()">Test with Missing Data</button>
+            <button class="btn btn-danger" onclick="testWithNullData()">Test with Null Data</button>
+        </div>
+        
+        <div id="console-output" class="mt-4">
+            <h5>Console Output:</h5>
+            <pre id="output"></pre>
+        </div>
+    </div>
+
+    <script>
+        // Copy the fixed functions from results.html
+        function populateViolationsTable(violationsData) {
+            try {
+                console.log('populateViolationsTable called with:', violationsData);
+                
+                const summaryDiv = document.getElementById('violations-summary');
+                const tableBody = document.getElementById('violations-table-body');
+                
+                if (!summaryDiv || !tableBody) {
+                    console.error('Required DOM elements not found');
+                    return;
+                }
+                
+                // Use safe property access with fallbacks
+                const totalViolations = violationsData.total_violations || 0;
+                const totalAgentsAffected = violationsData.total_agents_affected || violationsData.agents_affected?.length || 0;
+                const violationDetails = violationsData.violation_details || [];
+                
+                console.log(`Processing ${totalViolations} violations affecting ${totalAgentsAffected} agents`);
+                
+                // Update summary
+                summaryDiv.innerHTML = `
+                    <div class="alert alert-info">
+                        <strong>Violations Summary:</strong> ${totalViolations} total violations affecting ${totalAgentsAffected} agents
+                    </div>
+                `;
+                
+                // Clear existing table rows
+                tableBody.innerHTML = '';
+                
+                if (violationDetails.length === 0) {
+                    tableBody.innerHTML = '<tr><td colspan="7" class="text-center">No constraint violations found</td></tr>';
+                    return;
+                }
+                
+                // Populate table rows
+                violationDetails.forEach(violation => {
+                    const row = document.createElement('tr');
+                    
+                    // Use safe property access with fallbacks for each field
+                    const constraintType = violation.constraint_type || 'Unknown';
+                    const agentId = violation.agent_id || 'Unknown';
+                    const description = violation.violation_description || 'No description';
+                    const severity = violation.severity || 'Unknown';
+                    const constraintSetting = violation.constraint_setting || 'Not specified';
+                    const actualValue = violation.actual_value || 'N/A';
+                    const expectedRange = violation.expected_range || 'N/A';
+                    
+                    row.innerHTML = `
+                        <td>${constraintType}</td>
+                        <td>${agentId}</td>
+                        <td>${description}</td>
+                        <td>${getSeverityBadge(severity)}</td>
+                        <td>${constraintSetting}</td>
+                        <td>${actualValue}</td>
+                        <td>${expectedRange}</td>
+                    `;
+                    
+                    tableBody.appendChild(row);
+                });
+                
+                console.log('Violations table populated successfully');
+                
+            } catch (error) {
+                console.error('Error in populateViolationsTable:', error);
+                document.getElementById('violations-summary').innerHTML = `
+                    <div class="alert alert-danger">Error loading violations data: ${error.message}</div>
+                `;
+            }
+        }
+        
+        function getSeverityBadge(severity) {
+            // Add null check before calling toLowerCase()
+            if (!severity || typeof severity !== 'string') {
+                return '<span class="badge bg-secondary">Unknown</span>';
+            }
+            
+            switch (severity.toLowerCase()) {
+                case 'high':
+                    return '<span class="badge bg-danger">High</span>';
+                case 'medium':
+                    return '<span class="badge bg-warning">Medium</span>';
+                case 'low':
+                    return '<span class="badge bg-info">Low</span>';
+                case 'info':
+                    return '<span class="badge bg-primary">Info</span>';
+                default:
+                    return '<span class="badge bg-secondary">Unknown</span>';
+            }
+        }
+        
+        // Test functions
+        function testWithValidData() {
+            log('Testing with valid data...');
+            const validData = {
+                total_violations: 3,
+                total_agents_affected: 2,
+                agents_affected: ['Agent1', 'Agent2'],
+                violation_details: [
+                    {
+                        constraint_type: 'Work Days Per Week',
+                        agent_id: 'Agent1',
+                        violation_description: 'Agent works 6 days (required: 5-5)',
+                        severity: 'High',
+                        constraint_setting: 'Min: 5, Max: 5 days',
+                        actual_value: 6,
+                        expected_range: '5-5'
+                    },
+                    {
+                        constraint_type: 'Weekend Work Restriction',
+                        agent_id: 'Agent2',
+                        violation_description: 'Agent works 2 weekend days (max: 1)',
+                        severity: 'Medium',
+                        constraint_setting: 'Max weekend days: 1',
+                        actual_value: 2,
+                        expected_range: '0-1'
+                    }
+                ]
+            };
+            populateViolationsTable(validData);
+        }
+        
+        function testWithMissingData() {
+            log('Testing with missing data...');
+            const missingData = {
+                // Missing total_violations and total_agents_affected
+                violation_details: [
+                    {
+                        constraint_type: 'Test Constraint',
+                        // Missing agent_id, severity, etc.
+                        violation_description: 'Test violation'
+                    }
+                ]
+            };
+            populateViolationsTable(missingData);
+        }
+        
+        function testWithNullData() {
+            log('Testing with null data...');
+            const nullData = {
+                total_violations: null,
+                total_agents_affected: null,
+                agents_affected: null,
+                violation_details: [
+                    {
+                        constraint_type: null,
+                        agent_id: null,
+                        violation_description: null,
+                        severity: null,
+                        constraint_setting: null,
+                        actual_value: null,
+                        expected_range: null
+                    }
+                ]
+            };
+            populateViolationsTable(nullData);
+        }
+        
+        function log(message) {
+            const output = document.getElementById('output');
+            output.textContent += new Date().toLocaleTimeString() + ': ' + message + '\n';
+            console.log(message);
+        }
+        
+        // Test with empty data on load
+        window.onload = function() {
+            log('Page loaded, testing with empty data...');
+            populateViolationsTable({});
+        };
+    </script>
+</body>
+</html>

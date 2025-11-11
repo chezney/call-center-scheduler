@@ -1,0 +1,31 @@
+{
+    "coverage_ratio": 1.101810626298605,
+    "total_understaffed_intervals": 13,
+    "total_overstaffed_intervals": 143,
+    "total_absolute_gap": 730,
+    "day_off_distribution": {
+        "Sunday": 14,
+        "": 30,
+        "Saturday": 4,
+        "Friday": 6,
+        "Friday-Saturday-Sunday": 1,
+        "Saturday-Tuesday": 2,
+        "Thursday-Wednesday": 3,
+        "Sunday-Wednesday": 1,
+        "Thursday": 4,
+        "Tuesday": 1,
+        "Saturday-Thursday": 1,
+        "Wednesday": 3,
+        "Friday-Sunday": 1,
+        "Sunday-Thursday-Wednesday": 1,
+        "Saturday-Sunday-Wednesday": 1,
+        "Friday-Saturday": 1,
+        "Saturday-Sunday": 1
+    },
+    "solver_metrics": {
+        "total_understaffing": 22,
+        "total_overstaffing": 708,
+        "objective_value": 9280.0,
+        "optimization_strategy": "MinimizePenalties"
+    }
+}

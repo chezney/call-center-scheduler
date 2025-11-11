@@ -1,0 +1,308 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Teleperformance Scheduling{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h1 class="display-6 fw-bold text-primary mb-0">
+            <i class="bi bi-speedometer2 me-3"></i>Scheduling Optimization Dashboard
+        </h1>
+        <p class="lead text-muted">Enterprise workforce scheduling management system</p>
+    </div>
+</div>
+
+<!-- System Status Cards -->
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="card metric-card h-100">
+            <div class="card-body text-center">
+                <div class="metric-value">
+                    {% if config_loaded %}
+                        <i class="bi bi-check-circle-fill text-success"></i>
+                    {% else %}
+                        <i class="bi bi-exclamation-triangle-fill text-warning"></i>
+                    {% endif %}
+                </div>
+                <div class="metric-label">Configuration Status</div>
+                <small class="text-muted">
+                    {% if config_loaded %}Ready{% else %}Not Configured{% endif %}
+                </small>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-3">
+        <div class="card metric-card h-100">
+            <div class="card-body text-center">
+                <div class="metric-value">{{ profiles|length }}</div>
+                <div class="metric-label">Configuration Profiles</div>
+                <small class="text-muted">Available profiles</small>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-3">
+        <div class="card metric-card h-100">
+            <div class="card-body text-center">
+                <div class="metric-value">{{ recent_simulations|length }}</div>
+                <div class="metric-label">Recent Simulations</div>
+                <small class="text-muted">Last 5 runs</small>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-3">
+        <div class="card metric-card h-100">
+            <div class="card-body text-center">
+                <div class="metric-value">
+                    <i class="bi bi-shield-check text-success"></i>
+                </div>
+                <div class="metric-label">System Status</div>
+                <small class="text-muted">Operational</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-lightning-charge me-2"></i>Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3 mb-3">
+                        <a href="{{ url_for('upload_page') }}" class="btn btn-primary w-100 h-100 d-flex flex-column justify-content-center align-items-center py-3">
+                            <i class="bi bi-cloud-upload fs-1 mb-2"></i>
+                            <span class="fw-bold">Upload IDP Forecast</span>
+                            <small class="text-light">Upload CSV data files</small>
+                        </a>
+                    </div>
+                    
+                    <div class="col-md-3 mb-3">
+                        <a href="{{ url_for('configuration') }}" class="btn btn-outline-primary w-100 h-100 d-flex flex-column justify-content-center align-items-center py-3">
+                            <i class="bi bi-gear fs-1 mb-2"></i>
+                            <span class="fw-bold">Configure Settings</span>
+                            <small>Manage scheduling parameters</small>
+                        </a>
+                    </div>
+                    
+                    <div class="col-md-3 mb-3">
+                        <a href="{{ url_for('run_simulation_page') }}" class="btn btn-outline-primary w-100 h-100 d-flex flex-column justify-content-center align-items-center py-3">
+                            <i class="bi bi-play-circle fs-1 mb-2"></i>
+                            <span class="fw-bold">Run Simulation</span>
+                            <small>Execute optimization</small>
+                        </a>
+                    </div>
+                    
+                    <div class="col-md-3 mb-3">
+                        <a href="{{ url_for('results_page') }}" class="btn btn-outline-primary w-100 h-100 d-flex flex-column justify-content-center align-items-center py-3">
+                            <i class="bi bi-graph-up fs-1 mb-2"></i>
+                            <span class="fw-bold">View Results</span>
+                            <small>Analyze outcomes</small>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Current Configuration & Recent Simulations -->
+<div class="row">
+    <!-- Current Configuration -->
+    <div class="col-lg-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-gear me-2"></i>Current Configuration</h5>
+            </div>
+            <div class="card-body">
+                {% if config_loaded and current_config %}
+                    <div class="row">
+                        <div class="col-6 mb-3">
+                            <div class="border-start border-primary border-3 ps-3">
+                                <div class="fw-bold text-primary">{{ current_config.fte.total_fte }}</div>
+                                <small class="text-muted">Total FTE</small>
+                            </div>
+                        </div>
+                        <div class="col-6 mb-3">
+                            <div class="border-start border-primary border-3 ps-3">
+                                <div class="fw-bold text-primary">{{ (current_config.constants.shift_length / 60) | round(1) }}h</div>
+                                <small class="text-muted">Shift Length</small>
+                            </div>
+                        </div>
+                        <div class="col-6 mb-3">
+                            <div class="border-start border-primary border-3 ps-3">
+                                <div class="fw-bold text-primary">{{ current_config.optimization.iterations }}</div>
+                                <small class="text-muted">Iterations</small>
+                            </div>
+                        </div>
+                        <div class="col-6 mb-3">
+                            <div class="border-start border-primary border-3 ps-3">
+                                <div class="fw-bold text-primary">{{ current_config.optimization.solver_timeout_seconds }}s</div>
+                                <small class="text-muted">Timeout</small>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-3">
+                        <h6 class="fw-bold">Active Restrictions:</h6>
+                        <div class="d-flex flex-wrap gap-2">
+                            {% if current_config.restrictions.work_days_per_week.enabled %}
+                                <span class="badge bg-primary">
+                                    <i class="bi bi-calendar-week me-1"></i>
+                                    Work Days: {{ current_config.restrictions.work_days_per_week.min_days }}-{{ current_config.restrictions.work_days_per_week.max_days }}
+                                </span>
+                            {% endif %}
+                            {% if current_config.restrictions.consecutive_days.enabled %}
+                                <span class="badge bg-primary">
+                                    <i class="bi bi-arrow-repeat me-1"></i>
+                                    Max Consecutive: {{ current_config.restrictions.consecutive_days.max_consecutive_work_days }}
+                                </span>
+                            {% endif %}
+                            {% if current_config.restrictions.consistent_shift_pattern.enabled %}
+                                <span class="badge bg-primary">
+                                    <i class="bi bi-clock me-1"></i>
+                                    Consistent Patterns
+                                </span>
+                            {% endif %}
+                            {% if current_config.restrictions.weekend_work.enabled %}
+                                <span class="badge bg-primary">
+                                    <i class="bi bi-calendar2-week me-1"></i>
+                                    Weekend Limits
+                                </span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="mt-3">
+                        <a href="{{ url_for('configuration') }}" class="btn btn-outline-primary btn-sm">
+                            <i class="bi bi-pencil me-1"></i>Edit Configuration
+                        </a>
+                    </div>
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="bi bi-exclamation-triangle text-warning fs-1 mb-3"></i>
+                        <h6>No Configuration Loaded</h6>
+                        <p class="text-muted mb-3">Please load or create a configuration profile to get started.</p>
+                        <a href="{{ url_for('configuration') }}" class="btn btn-primary">
+                            <i class="bi bi-gear me-2"></i>Configure Now
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Recent Simulations -->
+    <div class="col-lg-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-clock-history me-2"></i>Recent Simulations</h5>
+            </div>
+            <div class="card-body">
+                {% if recent_simulations %}
+                    <div class="list-group list-group-flush">
+                        {% for simulation in recent_simulations %}
+                            <div class="list-group-item border-0 px-0">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div class="flex-grow-1">
+                                        <h6 class="mb-1 fw-bold">{{ simulation.id[:8] }}...</h6>
+                                        <p class="mb-1 text-muted small">
+                                            <i class="bi bi-calendar me-1"></i>{{ simulation.date }}
+                                        </p>
+                                    </div>
+                                    <div class="text-end">
+                                        <span class="status-indicator status-success"></span>
+                                        <small class="text-success fw-bold">Completed</small>
+                                    </div>
+                                </div>
+                                <div class="mt-2">
+                                    <a href="{{ url_for('results_page') }}#{{ simulation.id }}" class="btn btn-outline-primary btn-sm">
+                                        <i class="bi bi-eye me-1"></i>View Results
+                                    </a>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                    
+                    <div class="mt-3 text-center">
+                        <a href="{{ url_for('results_page') }}" class="btn btn-outline-primary btn-sm">
+                            <i class="bi bi-list me-1"></i>View All Simulations
+                        </a>
+                    </div>
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="bi bi-graph-up text-muted fs-1 mb-3"></i>
+                        <h6>No Simulations Yet</h6>
+                        <p class="text-muted mb-3">Run your first scheduling optimization to see results here.</p>
+                        <a href="{{ url_for('run_simulation_page') }}" class="btn btn-primary">
+                            <i class="bi bi-play-circle me-2"></i>Run Simulation
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- System Information -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-info-circle me-2"></i>System Information</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3 mb-3">
+                        <div class="text-center">
+                            <i class="bi bi-cpu text-primary fs-3 mb-2"></i>
+                            <h6 class="fw-bold">Optimization Engine</h6>
+                            <p class="text-muted small mb-0">Advanced constraint solver with multiple strategies</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="text-center">
+                            <i class="bi bi-shield-check text-success fs-3 mb-2"></i>
+                            <h6 class="fw-bold">Enterprise Security</h6>
+                            <p class="text-muted small mb-0">Secure file handling and data processing</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="text-center">
+                            <i class="bi bi-graph-up-arrow text-info fs-3 mb-2"></i>
+                            <h6 class="fw-bold">Real-time Analytics</h6>
+                            <p class="text-muted small mb-0">Comprehensive reporting and visualization</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="text-center">
+                            <i class="bi bi-people text-warning fs-3 mb-2"></i>
+                            <h6 class="fw-bold">Workforce Optimization</h6>
+                            <p class="text-muted small mb-0">Intelligent scheduling for maximum efficiency</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Add any dashboard-specific JavaScript here
+    console.log('Teleperformance Scheduling Dashboard loaded');
+    
+    // Auto-refresh simulation status every 30 seconds
+    setInterval(function() {
+        // Could add AJAX call to check for new simulations
+    }, 30000);
+});
+</script>
+{% endblock %}

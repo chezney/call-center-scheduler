@@ -1,0 +1,125 @@
+{
+    "constants": {
+        "shift_length": 540,
+        "max_shifts_per_day": 1,
+        "min_staff_per_shift": 1,
+        "operational_start_time_minutes": 360,
+        "operational_end_time_minutes": 1320,
+        "min_staff_per_interval": 0,
+        "start_of_week": "Monday"
+    },
+    "pattern_distribution": {
+        "use_dynamic_weights": false,
+        "default_pattern_weights": {
+            "morning": 0.3,
+            "afternoon": 0.4,
+            "night": 0.3
+        }
+    },
+    "demand_analysis": {
+        "forecast_horizon_days": 7,
+        "demand_smoothing_factor": 0.5
+    },
+    "shift_scoring": {
+        "preference_score_weight": 0.5,
+        "cost_score_weight": 0.5
+    },
+    "optimization": {
+        "iterations": 80,
+        "solver_timeout_seconds": 300,
+        "objective_function": "minimize_understaffing",
+        "overstaffing_penalty": 0.1,
+        "optimization_strategy": "PrioritizeCoverageThenSmooth",
+        "smoothing_penalty_weight": 0.5,
+        "constraint_relaxation": null
+    },
+    "fte": {
+        "total_fte": 97
+    },
+    "team": {
+        "team_size": 12,
+        "enable_team_constraints": false
+    },
+    "restrictions": {
+        "work_days_per_week": {
+            "type": "work_days_per_week",
+            "enabled": true,
+            "min_days": 5,
+            "max_days": 5
+        },
+        "consecutive_days": {
+            "type": "consecutive_days",
+            "enabled": false,
+            "max_consecutive_work_days": 5,
+            "min_consecutive_days_off": 1,
+            "allow_coverage_override": true,
+            "distribute_by_demand": true,
+            "enable_distribution_balancing": true,
+            "agent_overrides": [],
+            "log_violations": true,
+            "violation_penalty_weight": 1.0,
+            "min_coverage_threshold": 0.8,
+            "critical_coverage_threshold": 0.6,
+            "constraint_relaxation": {
+                "enabled": true,
+                "relaxation_priority": [
+                    "consecutive_days",
+                    "weekend_work",
+                    "shift_patterns",
+                    "work_days_per_week"
+                ],
+                "max_relaxation_attempts": 3,
+                "relaxation_step_size": 0.2,
+                "min_penalty_weight": 0.1,
+                "relaxation_penalty_multiplier": 100.0,
+                "log_relaxations": true
+            }
+        },
+        "shift_patterns": {
+            "type": "shift_patterns",
+            "enabled": false,
+            "forbidden_transitions": [],
+            "min_hours_between_shifts": 8
+        },
+        "weekend_work": {
+            "type": "weekend_work",
+            "enabled": true,
+            "max_weekend_days": 1,
+            "weekend_days": [
+                "Saturday",
+                "Sunday"
+            ],
+            "allow_coverage_override": true,
+            "distribute_by_demand": true,
+            "require_consecutive_days_off": false,
+            "enable_distribution_balancing": true,
+            "agent_overrides": {},
+            "log_violations": true,
+            "violation_penalty_weight": 10.0,
+            "constraint_relaxation": {
+                "enabled": true,
+                "relaxation_priority": [
+                    "consecutive_days",
+                    "weekend_work",
+                    "shift_patterns",
+                    "work_days_per_week"
+                ],
+                "max_relaxation_attempts": 3,
+                "relaxation_step_size": 0.3,
+                "min_penalty_weight": 0.1,
+                "relaxation_penalty_multiplier": 100.0,
+                "log_relaxations": true
+            }
+        },
+        "consistent_shift_pattern": {
+            "type": "consistent_shift_pattern",
+            "enabled": true,
+            "enforce_same_start_time": true,
+            "enforce_same_end_time": true,
+            "allow_partial_week_patterns": false
+        }
+    },
+    "additional_parameters": {
+        "notes": "Configuration created via web interface"
+    }
+}

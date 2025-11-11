@@ -1,0 +1,3861 @@
+{
+    "scenario_name": "9Hour_Enhanced_Solver_With_Restrictions_Demo",
+    "description": "Demonstration of enhanced two-stage solver with 9-hour shifts and dual restrictions (5-day work week + consistent shift patterns) using PrioritizeCoverageThenSmooth strategy",
+    "status": "SUCCESS",
+    "results": {
+        "schedule_file": "outputs/simulations\\88c07206-a816-4d88-be2c-4cd1566f119b\\run_1_9Hour_Enhanced_Solver_With_Restrictions_Demo\\optimized_schedule.csv",
+        "metrics_file": "outputs/simulations\\88c07206-a816-4d88-be2c-4cd1566f119b\\run_1_9Hour_Enhanced_Solver_With_Restrictions_Demo\\metrics.json",
+        "report_file": "outputs/simulations\\88c07206-a816-4d88-be2c-4cd1566f119b\\run_1_9Hour_Enhanced_Solver_With_Restrictions_Demo\\scheduling_report.html",
+        "metrics_summary": {
+            "coverage_ratio": 1.335707925200356,
+            "total_understaffed_intervals": 0,
+            "total_overstaffed_intervals": 213,
+            "total_absolute_gap": 2262,
+            "day_off_distribution": {
+                "Monday-Saturday": 6,
+                "Saturday-Thursday": 6,
+                "Sunday-Tuesday": 5,
+                "Monday-Thursday": 4,
+                "Monday-Wednesday": 5,
+                "Friday-Saturday": 4,
+                "Friday-Sunday": 8,
+                "Saturday-Sunday": 7,
+                "Monday-Sunday": 5,
+                "Sunday-Wednesday": 7,
+                "Friday-Thursday": 5,
+                "Friday-Tuesday": 9,
+                "Thursday-Wednesday": 3,
+                "Saturday-Wednesday": 5,
+                "Friday-Monday": 2,
+                "Tuesday-Wednesday": 5,
+                "Sunday-Thursday": 7,
+                "Thursday-Tuesday": 3,
+                "Friday-Wednesday": 3,
+                "Monday-Tuesday": 1
+            },
+            "solver_metrics": {
+                "total_understaffing": 0,
+                "total_overstaffing": 2262,
+                "objective_value": 23790.0,
+                "restriction_compliance": {
+                    "work_days_per_week": {
+                        "agents": {
+                            "Agent_1": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_2": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_3": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_4": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_5": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_6": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_7": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_8": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_9": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_10": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_11": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_12": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_13": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_14": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_15": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_16": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_17": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_18": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_19": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_20": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_21": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_22": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_23": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_24": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_25": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_26": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_27": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_28": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_29": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_30": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_31": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_32": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_33": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_34": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_35": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_36": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_37": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_38": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_39": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_40": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_41": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_42": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_43": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_44": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_45": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_46": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_47": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_48": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_49": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_50": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_51": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_52": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_53": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_54": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_55": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_56": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_57": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_58": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_59": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_60": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_61": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_62": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_63": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_64": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_65": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_66": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_67": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_68": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_69": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_70": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_71": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_72": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_73": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_74": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_75": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_76": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_77": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_78": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_79": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_80": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_81": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_82": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_83": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_84": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_85": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_86": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_87": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_88": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_89": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_90": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_91": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_92": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_93": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_94": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_95": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_96": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_97": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_98": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_99": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            },
+                            "Agent_100": {
+                                "days_worked": 5,
+                                "compliant": true,
+                                "target_min": 5,
+                                "target_max": 5
+                            }
+                        },
+                        "compliance_rate": 1.0,
+                        "total_compliant": 100,
+                        "total_agents": 100
+                    },
+                    "consistent_shift_pattern": {
+                        "agents": {
+                            "Agent_1": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Tuesday": {
+                                        "shift_id": "Shift_1200",
+                                        "start_time": 720,
+                                        "end_time": 1260
+                                    },
+                                    "Wednesday": {
+                                        "shift_id": "Shift_1200",
+                                        "start_time": 720,
+                                        "end_time": 1260
+                                    },
+                                    "Thursday": {
+                                        "shift_id": "Shift_1200",
+                                        "start_time": 720,
+                                        "end_time": 1260
+                                    },
+                                    "Friday": {
+                                        "shift_id": "Shift_1200",
+                                        "start_time": 720,
+                                        "end_time": 1260
+                                    },
+                                    "Sunday": {
+                                        "shift_id": "Shift_1200",
+                                        "start_time": 720,
+                                        "end_time": 1260
+                                    }
+                                }
+                            },
+                            "Agent_2": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Monday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Tuesday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Wednesday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Saturday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Sunday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    }
+                                }
+                            },
+                            "Agent_3": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Tuesday": {
+                                        "shift_id": "Shift_0700",
+                                        "start_time": 420,
+                                        "end_time": 960
+                                    },
+                                    "Thursday": {
+                                        "shift_id": "Shift_0700",
+                                        "start_time": 420,
+                                        "end_time": 960
+                                    },
+                                    "Friday": {
+                                        "shift_id": "Shift_0700",
+                                        "start_time": 420,
+                                        "end_time": 960
+                                    },
+                                    "Saturday": {
+                                        "shift_id": "Shift_0700",
+                                        "start_time": 420,
+                                        "end_time": 960
+                                    },
+                                    "Sunday": {
+                                        "shift_id": "Shift_0700",
+                                        "start_time": 420,
+                                        "end_time": 960
+                                    }
+                                }
+                            },
+                            "Agent_4": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Monday": {
+                                        "shift_id": "Shift_0700",
+                                        "start_time": 420,
+                                        "end_time": 960
+                                    },
+                                    "Tuesday": {
+                                        "shift_id": "Shift_0700",
+                                        "start_time": 420,
+                                        "end_time": 960
+                                    },
+                                    "Thursday": {
+                                        "shift_id": "Shift_0700",
+                                        "start_time": 420,
+                                        "end_time": 960
+                                    },
+                                    "Friday": {
+                                        "shift_id": "Shift_0700",
+                                        "start_time": 420,
+                                        "end_time": 960
+                                    },
+                                    "Sunday": {
+                                        "shift_id": "Shift_0700",
+                                        "start_time": 420,
+                                        "end_time": 960
+                                    }
+                                }
+                            },
+                            "Agent_5": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Tuesday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Thursday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Friday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Saturday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Sunday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    }
+                                }
+                            },
+                            "Agent_6": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Monday": {
+                                        "shift_id": "Shift_1100",
+                                        "start_time": 660,
+                                        "end_time": 1200
+                                    },
+                                    "Tuesday": {
+                                        "shift_id": "Shift_1100",
+                                        "start_time": 660,
+                                        "end_time": 1200
+                                    },
+                                    "Wednesday": {
+                                        "shift_id": "Shift_1100",
+                                        "start_time": 660,
+                                        "end_time": 1200
+                                    },
+                                    "Friday": {
+                                        "shift_id": "Shift_1100",
+                                        "start_time": 660,
+                                        "end_time": 1200
+                                    },
+                                    "Sunday": {
+                                        "shift_id": "Shift_1100",
+                                        "start_time": 660,
+                                        "end_time": 1200
+                                    }
+                                }
+                            },
+                            "Agent_7": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Monday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Tuesday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Wednesday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Friday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Saturday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    }
+                                }
+                            },
+                            "Agent_8": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Monday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Wednesday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Thursday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Friday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Saturday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    }
+                                }
+                            },
+                            "Agent_9": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Tuesday": {
+                                        "shift_id": "Shift_1200",
+                                        "start_time": 720,
+                                        "end_time": 1260
+                                    },
+                                    "Thursday": {
+                                        "shift_id": "Shift_1200",
+                                        "start_time": 720,
+                                        "end_time": 1260
+                                    },
+                                    "Friday": {
+                                        "shift_id": "Shift_1200",
+                                        "start_time": 720,
+                                        "end_time": 1260
+                                    },
+                                    "Saturday": {
+                                        "shift_id": "Shift_1200",
+                                        "start_time": 720,
+                                        "end_time": 1260
+                                    },
+                                    "Sunday": {
+                                        "shift_id": "Shift_1200",
+                                        "start_time": 720,
+                                        "end_time": 1260
+                                    }
+                                }
+                            },
+                            "Agent_10": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Monday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Tuesday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Wednesday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Friday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Sunday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    }
+                                }
+                            },
+                            "Agent_11": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Tuesday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Wednesday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Friday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Saturday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Sunday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    }
+                                }
+                            },
+                            "Agent_12": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Tuesday": {
+                                        "shift_id": "Shift_1200",
+                                        "start_time": 720,
+                                        "end_time": 1260
+                                    },
+                                    "Wednesday": {
+                                        "shift_id": "Shift_1200",
+                                        "start_time": 720,
+                                        "end_time": 1260
+                                    },
+                                    "Thursday": {
+                                        "shift_id": "Shift_1200",
+                                        "start_time": 720,
+                                        "end_time": 1260
+                                    },
+                                    "Friday": {
+                                        "shift_id": "Shift_1200",
+                                        "start_time": 720,
+                                        "end_time": 1260
+                                    },
+                                    "Sunday": {
+                                        "shift_id": "Shift_1200",
+                                        "start_time": 720,
+                                        "end_time": 1260
+                                    }
+                                }
+                            },
+                            "Agent_13": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Tuesday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Thursday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Friday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Saturday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Sunday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    }
+                                }
+                            },
+                            "Agent_14": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Monday": {
+                                        "shift_id": "Shift_1200",
+                                        "start_time": 720,
+                                        "end_time": 1260
+                                    },
+                                    "Tuesday": {
+                                        "shift_id": "Shift_1200",
+                                        "start_time": 720,
+                                        "end_time": 1260
+                                    },
+                                    "Wednesday": {
+                                        "shift_id": "Shift_1200",
+                                        "start_time": 720,
+                                        "end_time": 1260
+                                    },
+                                    "Thursday": {
+                                        "shift_id": "Shift_1200",
+                                        "start_time": 720,
+                                        "end_time": 1260
+                                    },
+                                    "Sunday": {
+                                        "shift_id": "Shift_1200",
+                                        "start_time": 720,
+                                        "end_time": 1260
+                                    }
+                                }
+                            },
+                            "Agent_15": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Monday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Tuesday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Wednesday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Thursday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Saturday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    }
+                                }
+                            },
+                            "Agent_16": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Monday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Tuesday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Wednesday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Thursday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Friday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    }
+                                }
+                            },
+                            "Agent_17": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Tuesday": {
+                                        "shift_id": "Shift_1200",
+                                        "start_time": 720,
+                                        "end_time": 1260
+                                    },
+                                    "Wednesday": {
+                                        "shift_id": "Shift_1200",
+                                        "start_time": 720,
+                                        "end_time": 1260
+                                    },
+                                    "Friday": {
+                                        "shift_id": "Shift_1200",
+                                        "start_time": 720,
+                                        "end_time": 1260
+                                    },
+                                    "Saturday": {
+                                        "shift_id": "Shift_1200",
+                                        "start_time": 720,
+                                        "end_time": 1260
+                                    },
+                                    "Sunday": {
+                                        "shift_id": "Shift_1200",
+                                        "start_time": 720,
+                                        "end_time": 1260
+                                    }
+                                }
+                            },
+                            "Agent_18": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Tuesday": {
+                                        "shift_id": "Shift_0700",
+                                        "start_time": 420,
+                                        "end_time": 960
+                                    },
+                                    "Wednesday": {
+                                        "shift_id": "Shift_0700",
+                                        "start_time": 420,
+                                        "end_time": 960
+                                    },
+                                    "Thursday": {
+                                        "shift_id": "Shift_0700",
+                                        "start_time": 420,
+                                        "end_time": 960
+                                    },
+                                    "Friday": {
+                                        "shift_id": "Shift_0700",
+                                        "start_time": 420,
+                                        "end_time": 960
+                                    },
+                                    "Saturday": {
+                                        "shift_id": "Shift_0700",
+                                        "start_time": 420,
+                                        "end_time": 960
+                                    }
+                                }
+                            },
+                            "Agent_19": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Monday": {
+                                        "shift_id": "Shift_0900",
+                                        "start_time": 540,
+                                        "end_time": 1080
+                                    },
+                                    "Tuesday": {
+                                        "shift_id": "Shift_0900",
+                                        "start_time": 540,
+                                        "end_time": 1080
+                                    },
+                                    "Thursday": {
+                                        "shift_id": "Shift_0900",
+                                        "start_time": 540,
+                                        "end_time": 1080
+                                    },
+                                    "Friday": {
+                                        "shift_id": "Shift_0900",
+                                        "start_time": 540,
+                                        "end_time": 1080
+                                    },
+                                    "Saturday": {
+                                        "shift_id": "Shift_0900",
+                                        "start_time": 540,
+                                        "end_time": 1080
+                                    }
+                                }
+                            },
+                            "Agent_20": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Monday": {
+                                        "shift_id": "Shift_0800",
+                                        "start_time": 480,
+                                        "end_time": 1020
+                                    },
+                                    "Tuesday": {
+                                        "shift_id": "Shift_0800",
+                                        "start_time": 480,
+                                        "end_time": 1020
+                                    },
+                                    "Thursday": {
+                                        "shift_id": "Shift_0800",
+                                        "start_time": 480,
+                                        "end_time": 1020
+                                    },
+                                    "Friday": {
+                                        "shift_id": "Shift_0800",
+                                        "start_time": 480,
+                                        "end_time": 1020
+                                    },
+                                    "Saturday": {
+                                        "shift_id": "Shift_0800",
+                                        "start_time": 480,
+                                        "end_time": 1020
+                                    }
+                                }
+                            },
+                            "Agent_21": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Monday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Wednesday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Thursday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Saturday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Sunday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    }
+                                }
+                            },
+                            "Agent_22": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Monday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Tuesday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Friday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Saturday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Sunday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    }
+                                }
+                            },
+                            "Agent_23": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Monday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Tuesday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Thursday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Friday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Sunday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    }
+                                }
+                            },
+                            "Agent_24": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Tuesday": {
+                                        "shift_id": "Shift_0800",
+                                        "start_time": 480,
+                                        "end_time": 1020
+                                    },
+                                    "Wednesday": {
+                                        "shift_id": "Shift_0800",
+                                        "start_time": 480,
+                                        "end_time": 1020
+                                    },
+                                    "Thursday": {
+                                        "shift_id": "Shift_0800",
+                                        "start_time": 480,
+                                        "end_time": 1020
+                                    },
+                                    "Saturday": {
+                                        "shift_id": "Shift_0800",
+                                        "start_time": 480,
+                                        "end_time": 1020
+                                    },
+                                    "Sunday": {
+                                        "shift_id": "Shift_0800",
+                                        "start_time": 480,
+                                        "end_time": 1020
+                                    }
+                                }
+                            },
+                            "Agent_25": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Monday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Thursday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Friday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Saturday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Sunday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    }
+                                }
+                            },
+                            "Agent_26": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Monday": {
+                                        "shift_id": "Shift_1200",
+                                        "start_time": 720,
+                                        "end_time": 1260
+                                    },
+                                    "Tuesday": {
+                                        "shift_id": "Shift_1200",
+                                        "start_time": 720,
+                                        "end_time": 1260
+                                    },
+                                    "Wednesday": {
+                                        "shift_id": "Shift_1200",
+                                        "start_time": 720,
+                                        "end_time": 1260
+                                    },
+                                    "Friday": {
+                                        "shift_id": "Shift_1200",
+                                        "start_time": 720,
+                                        "end_time": 1260
+                                    },
+                                    "Sunday": {
+                                        "shift_id": "Shift_1200",
+                                        "start_time": 720,
+                                        "end_time": 1260
+                                    }
+                                }
+                            },
+                            "Agent_27": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Monday": {
+                                        "shift_id": "Shift_0800",
+                                        "start_time": 480,
+                                        "end_time": 1020
+                                    },
+                                    "Thursday": {
+                                        "shift_id": "Shift_0800",
+                                        "start_time": 480,
+                                        "end_time": 1020
+                                    },
+                                    "Friday": {
+                                        "shift_id": "Shift_0800",
+                                        "start_time": 480,
+                                        "end_time": 1020
+                                    },
+                                    "Saturday": {
+                                        "shift_id": "Shift_0800",
+                                        "start_time": 480,
+                                        "end_time": 1020
+                                    },
+                                    "Sunday": {
+                                        "shift_id": "Shift_0800",
+                                        "start_time": 480,
+                                        "end_time": 1020
+                                    }
+                                }
+                            },
+                            "Agent_28": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Monday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Tuesday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Friday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Saturday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Sunday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    }
+                                }
+                            },
+                            "Agent_29": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Monday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Tuesday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Wednesday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Thursday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Sunday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    }
+                                }
+                            },
+                            "Agent_30": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Monday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Tuesday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Thursday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Friday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Sunday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    }
+                                }
+                            },
+                            "Agent_31": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Monday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Thursday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Friday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Saturday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Sunday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    }
+                                }
+                            },
+                            "Agent_32": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Monday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Wednesday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Thursday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Friday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Saturday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    }
+                                }
+                            },
+                            "Agent_33": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Monday": {
+                                        "shift_id": "Shift_1000",
+                                        "start_time": 600,
+                                        "end_time": 1140
+                                    },
+                                    "Tuesday": {
+                                        "shift_id": "Shift_1000",
+                                        "start_time": 600,
+                                        "end_time": 1140
+                                    },
+                                    "Thursday": {
+                                        "shift_id": "Shift_1000",
+                                        "start_time": 600,
+                                        "end_time": 1140
+                                    },
+                                    "Friday": {
+                                        "shift_id": "Shift_1000",
+                                        "start_time": 600,
+                                        "end_time": 1140
+                                    },
+                                    "Saturday": {
+                                        "shift_id": "Shift_1000",
+                                        "start_time": 600,
+                                        "end_time": 1140
+                                    }
+                                }
+                            },
+                            "Agent_34": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Monday": {
+                                        "shift_id": "Shift_0700",
+                                        "start_time": 420,
+                                        "end_time": 960
+                                    },
+                                    "Wednesday": {
+                                        "shift_id": "Shift_0700",
+                                        "start_time": 420,
+                                        "end_time": 960
+                                    },
+                                    "Thursday": {
+                                        "shift_id": "Shift_0700",
+                                        "start_time": 420,
+                                        "end_time": 960
+                                    },
+                                    "Saturday": {
+                                        "shift_id": "Shift_0700",
+                                        "start_time": 420,
+                                        "end_time": 960
+                                    },
+                                    "Sunday": {
+                                        "shift_id": "Shift_0700",
+                                        "start_time": 420,
+                                        "end_time": 960
+                                    }
+                                }
+                            },
+                            "Agent_35": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Monday": {
+                                        "shift_id": "Shift_1100",
+                                        "start_time": 660,
+                                        "end_time": 1200
+                                    },
+                                    "Tuesday": {
+                                        "shift_id": "Shift_1100",
+                                        "start_time": 660,
+                                        "end_time": 1200
+                                    },
+                                    "Thursday": {
+                                        "shift_id": "Shift_1100",
+                                        "start_time": 660,
+                                        "end_time": 1200
+                                    },
+                                    "Friday": {
+                                        "shift_id": "Shift_1100",
+                                        "start_time": 660,
+                                        "end_time": 1200
+                                    },
+                                    "Saturday": {
+                                        "shift_id": "Shift_1100",
+                                        "start_time": 660,
+                                        "end_time": 1200
+                                    }
+                                }
+                            },
+                            "Agent_36": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Monday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Wednesday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Thursday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Friday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Saturday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    }
+                                }
+                            },
+                            "Agent_37": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Monday": {
+                                        "shift_id": "Shift_1100",
+                                        "start_time": 660,
+                                        "end_time": 1200
+                                    },
+                                    "Tuesday": {
+                                        "shift_id": "Shift_1100",
+                                        "start_time": 660,
+                                        "end_time": 1200
+                                    },
+                                    "Wednesday": {
+                                        "shift_id": "Shift_1100",
+                                        "start_time": 660,
+                                        "end_time": 1200
+                                    },
+                                    "Friday": {
+                                        "shift_id": "Shift_1100",
+                                        "start_time": 660,
+                                        "end_time": 1200
+                                    },
+                                    "Saturday": {
+                                        "shift_id": "Shift_1100",
+                                        "start_time": 660,
+                                        "end_time": 1200
+                                    }
+                                }
+                            },
+                            "Agent_38": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Monday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Tuesday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Wednesday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Thursday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Friday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    }
+                                }
+                            },
+                            "Agent_39": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Monday": {
+                                        "shift_id": "Shift_1200",
+                                        "start_time": 720,
+                                        "end_time": 1260
+                                    },
+                                    "Tuesday": {
+                                        "shift_id": "Shift_1200",
+                                        "start_time": 720,
+                                        "end_time": 1260
+                                    },
+                                    "Wednesday": {
+                                        "shift_id": "Shift_1200",
+                                        "start_time": 720,
+                                        "end_time": 1260
+                                    },
+                                    "Friday": {
+                                        "shift_id": "Shift_1200",
+                                        "start_time": 720,
+                                        "end_time": 1260
+                                    },
+                                    "Saturday": {
+                                        "shift_id": "Shift_1200",
+                                        "start_time": 720,
+                                        "end_time": 1260
+                                    }
+                                }
+                            },
+                            "Agent_40": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Monday": {
+                                        "shift_id": "Shift_0900",
+                                        "start_time": 540,
+                                        "end_time": 1080
+                                    },
+                                    "Tuesday": {
+                                        "shift_id": "Shift_0900",
+                                        "start_time": 540,
+                                        "end_time": 1080
+                                    },
+                                    "Wednesday": {
+                                        "shift_id": "Shift_0900",
+                                        "start_time": 540,
+                                        "end_time": 1080
+                                    },
+                                    "Thursday": {
+                                        "shift_id": "Shift_0900",
+                                        "start_time": 540,
+                                        "end_time": 1080
+                                    },
+                                    "Friday": {
+                                        "shift_id": "Shift_0900",
+                                        "start_time": 540,
+                                        "end_time": 1080
+                                    }
+                                }
+                            },
+                            "Agent_41": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Monday": {
+                                        "shift_id": "Shift_0700",
+                                        "start_time": 420,
+                                        "end_time": 960
+                                    },
+                                    "Tuesday": {
+                                        "shift_id": "Shift_0700",
+                                        "start_time": 420,
+                                        "end_time": 960
+                                    },
+                                    "Wednesday": {
+                                        "shift_id": "Shift_0700",
+                                        "start_time": 420,
+                                        "end_time": 960
+                                    },
+                                    "Friday": {
+                                        "shift_id": "Shift_0700",
+                                        "start_time": 420,
+                                        "end_time": 960
+                                    },
+                                    "Sunday": {
+                                        "shift_id": "Shift_0700",
+                                        "start_time": 420,
+                                        "end_time": 960
+                                    }
+                                }
+                            },
+                            "Agent_42": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Monday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Tuesday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Wednesday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Thursday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Friday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    }
+                                }
+                            },
+                            "Agent_43": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Monday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Tuesday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Wednesday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Friday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Sunday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    }
+                                }
+                            },
+                            "Agent_44": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Monday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Tuesday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Wednesday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Thursday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Sunday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    }
+                                }
+                            },
+                            "Agent_45": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Tuesday": {
+                                        "shift_id": "Shift_1200",
+                                        "start_time": 720,
+                                        "end_time": 1260
+                                    },
+                                    "Wednesday": {
+                                        "shift_id": "Shift_1200",
+                                        "start_time": 720,
+                                        "end_time": 1260
+                                    },
+                                    "Thursday": {
+                                        "shift_id": "Shift_1200",
+                                        "start_time": 720,
+                                        "end_time": 1260
+                                    },
+                                    "Friday": {
+                                        "shift_id": "Shift_1200",
+                                        "start_time": 720,
+                                        "end_time": 1260
+                                    },
+                                    "Sunday": {
+                                        "shift_id": "Shift_1200",
+                                        "start_time": 720,
+                                        "end_time": 1260
+                                    }
+                                }
+                            },
+                            "Agent_46": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Monday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Wednesday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Thursday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Saturday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Sunday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    }
+                                }
+                            },
+                            "Agent_47": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Monday": {
+                                        "shift_id": "Shift_1200",
+                                        "start_time": 720,
+                                        "end_time": 1260
+                                    },
+                                    "Tuesday": {
+                                        "shift_id": "Shift_1200",
+                                        "start_time": 720,
+                                        "end_time": 1260
+                                    },
+                                    "Wednesday": {
+                                        "shift_id": "Shift_1200",
+                                        "start_time": 720,
+                                        "end_time": 1260
+                                    },
+                                    "Saturday": {
+                                        "shift_id": "Shift_1200",
+                                        "start_time": 720,
+                                        "end_time": 1260
+                                    },
+                                    "Sunday": {
+                                        "shift_id": "Shift_1200",
+                                        "start_time": 720,
+                                        "end_time": 1260
+                                    }
+                                }
+                            },
+                            "Agent_48": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Monday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Wednesday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Friday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Saturday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Sunday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    }
+                                }
+                            },
+                            "Agent_49": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Tuesday": {
+                                        "shift_id": "Shift_0700",
+                                        "start_time": 420,
+                                        "end_time": 960
+                                    },
+                                    "Wednesday": {
+                                        "shift_id": "Shift_0700",
+                                        "start_time": 420,
+                                        "end_time": 960
+                                    },
+                                    "Thursday": {
+                                        "shift_id": "Shift_0700",
+                                        "start_time": 420,
+                                        "end_time": 960
+                                    },
+                                    "Friday": {
+                                        "shift_id": "Shift_0700",
+                                        "start_time": 420,
+                                        "end_time": 960
+                                    },
+                                    "Saturday": {
+                                        "shift_id": "Shift_0700",
+                                        "start_time": 420,
+                                        "end_time": 960
+                                    }
+                                }
+                            },
+                            "Agent_50": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Monday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Wednesday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Thursday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Saturday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Sunday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    }
+                                }
+                            },
+                            "Agent_51": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Monday": {
+                                        "shift_id": "Shift_1100",
+                                        "start_time": 660,
+                                        "end_time": 1200
+                                    },
+                                    "Tuesday": {
+                                        "shift_id": "Shift_1100",
+                                        "start_time": 660,
+                                        "end_time": 1200
+                                    },
+                                    "Wednesday": {
+                                        "shift_id": "Shift_1100",
+                                        "start_time": 660,
+                                        "end_time": 1200
+                                    },
+                                    "Friday": {
+                                        "shift_id": "Shift_1100",
+                                        "start_time": 660,
+                                        "end_time": 1200
+                                    },
+                                    "Saturday": {
+                                        "shift_id": "Shift_1100",
+                                        "start_time": 660,
+                                        "end_time": 1200
+                                    }
+                                }
+                            },
+                            "Agent_52": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Tuesday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Wednesday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Thursday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Friday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Saturday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    }
+                                }
+                            },
+                            "Agent_53": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Monday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Tuesday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Thursday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Saturday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Sunday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    }
+                                }
+                            },
+                            "Agent_54": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Monday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Thursday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Friday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Saturday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Sunday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    }
+                                }
+                            },
+                            "Agent_55": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Tuesday": {
+                                        "shift_id": "Shift_1100",
+                                        "start_time": 660,
+                                        "end_time": 1200
+                                    },
+                                    "Wednesday": {
+                                        "shift_id": "Shift_1100",
+                                        "start_time": 660,
+                                        "end_time": 1200
+                                    },
+                                    "Thursday": {
+                                        "shift_id": "Shift_1100",
+                                        "start_time": 660,
+                                        "end_time": 1200
+                                    },
+                                    "Friday": {
+                                        "shift_id": "Shift_1100",
+                                        "start_time": 660,
+                                        "end_time": 1200
+                                    },
+                                    "Sunday": {
+                                        "shift_id": "Shift_1100",
+                                        "start_time": 660,
+                                        "end_time": 1200
+                                    }
+                                }
+                            },
+                            "Agent_56": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Monday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Wednesday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Thursday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Saturday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Sunday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    }
+                                }
+                            },
+                            "Agent_57": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Monday": {
+                                        "shift_id": "Shift_0700",
+                                        "start_time": 420,
+                                        "end_time": 960
+                                    },
+                                    "Tuesday": {
+                                        "shift_id": "Shift_0700",
+                                        "start_time": 420,
+                                        "end_time": 960
+                                    },
+                                    "Wednesday": {
+                                        "shift_id": "Shift_0700",
+                                        "start_time": 420,
+                                        "end_time": 960
+                                    },
+                                    "Friday": {
+                                        "shift_id": "Shift_0700",
+                                        "start_time": 420,
+                                        "end_time": 960
+                                    },
+                                    "Saturday": {
+                                        "shift_id": "Shift_0700",
+                                        "start_time": 420,
+                                        "end_time": 960
+                                    }
+                                }
+                            },
+                            "Agent_58": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Monday": {
+                                        "shift_id": "Shift_0800",
+                                        "start_time": 480,
+                                        "end_time": 1020
+                                    },
+                                    "Tuesday": {
+                                        "shift_id": "Shift_0800",
+                                        "start_time": 480,
+                                        "end_time": 1020
+                                    },
+                                    "Wednesday": {
+                                        "shift_id": "Shift_0800",
+                                        "start_time": 480,
+                                        "end_time": 1020
+                                    },
+                                    "Thursday": {
+                                        "shift_id": "Shift_0800",
+                                        "start_time": 480,
+                                        "end_time": 1020
+                                    },
+                                    "Saturday": {
+                                        "shift_id": "Shift_0800",
+                                        "start_time": 480,
+                                        "end_time": 1020
+                                    }
+                                }
+                            },
+                            "Agent_59": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Tuesday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Wednesday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Thursday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Friday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Saturday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    }
+                                }
+                            },
+                            "Agent_60": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Monday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Tuesday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Wednesday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Friday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Sunday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    }
+                                }
+                            },
+                            "Agent_61": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Monday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Wednesday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Friday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Saturday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Sunday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    }
+                                }
+                            },
+                            "Agent_62": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Tuesday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Wednesday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Thursday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Friday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Saturday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    }
+                                }
+                            },
+                            "Agent_63": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Monday": {
+                                        "shift_id": "Shift_0800",
+                                        "start_time": 480,
+                                        "end_time": 1020
+                                    },
+                                    "Tuesday": {
+                                        "shift_id": "Shift_0800",
+                                        "start_time": 480,
+                                        "end_time": 1020
+                                    },
+                                    "Wednesday": {
+                                        "shift_id": "Shift_0800",
+                                        "start_time": 480,
+                                        "end_time": 1020
+                                    },
+                                    "Saturday": {
+                                        "shift_id": "Shift_0800",
+                                        "start_time": 480,
+                                        "end_time": 1020
+                                    },
+                                    "Sunday": {
+                                        "shift_id": "Shift_0800",
+                                        "start_time": 480,
+                                        "end_time": 1020
+                                    }
+                                }
+                            },
+                            "Agent_64": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Tuesday": {
+                                        "shift_id": "Shift_1200",
+                                        "start_time": 720,
+                                        "end_time": 1260
+                                    },
+                                    "Wednesday": {
+                                        "shift_id": "Shift_1200",
+                                        "start_time": 720,
+                                        "end_time": 1260
+                                    },
+                                    "Thursday": {
+                                        "shift_id": "Shift_1200",
+                                        "start_time": 720,
+                                        "end_time": 1260
+                                    },
+                                    "Saturday": {
+                                        "shift_id": "Shift_1200",
+                                        "start_time": 720,
+                                        "end_time": 1260
+                                    },
+                                    "Sunday": {
+                                        "shift_id": "Shift_1200",
+                                        "start_time": 720,
+                                        "end_time": 1260
+                                    }
+                                }
+                            },
+                            "Agent_65": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Tuesday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Wednesday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Friday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Saturday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Sunday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    }
+                                }
+                            },
+                            "Agent_66": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Monday": {
+                                        "shift_id": "Shift_0700",
+                                        "start_time": 420,
+                                        "end_time": 960
+                                    },
+                                    "Wednesday": {
+                                        "shift_id": "Shift_0700",
+                                        "start_time": 420,
+                                        "end_time": 960
+                                    },
+                                    "Thursday": {
+                                        "shift_id": "Shift_0700",
+                                        "start_time": 420,
+                                        "end_time": 960
+                                    },
+                                    "Saturday": {
+                                        "shift_id": "Shift_0700",
+                                        "start_time": 420,
+                                        "end_time": 960
+                                    },
+                                    "Sunday": {
+                                        "shift_id": "Shift_0700",
+                                        "start_time": 420,
+                                        "end_time": 960
+                                    }
+                                }
+                            },
+                            "Agent_67": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Monday": {
+                                        "shift_id": "Shift_1100",
+                                        "start_time": 660,
+                                        "end_time": 1200
+                                    },
+                                    "Tuesday": {
+                                        "shift_id": "Shift_1100",
+                                        "start_time": 660,
+                                        "end_time": 1200
+                                    },
+                                    "Wednesday": {
+                                        "shift_id": "Shift_1100",
+                                        "start_time": 660,
+                                        "end_time": 1200
+                                    },
+                                    "Friday": {
+                                        "shift_id": "Shift_1100",
+                                        "start_time": 660,
+                                        "end_time": 1200
+                                    },
+                                    "Saturday": {
+                                        "shift_id": "Shift_1100",
+                                        "start_time": 660,
+                                        "end_time": 1200
+                                    }
+                                }
+                            },
+                            "Agent_68": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Monday": {
+                                        "shift_id": "Shift_0800",
+                                        "start_time": 480,
+                                        "end_time": 1020
+                                    },
+                                    "Tuesday": {
+                                        "shift_id": "Shift_0800",
+                                        "start_time": 480,
+                                        "end_time": 1020
+                                    },
+                                    "Thursday": {
+                                        "shift_id": "Shift_0800",
+                                        "start_time": 480,
+                                        "end_time": 1020
+                                    },
+                                    "Friday": {
+                                        "shift_id": "Shift_0800",
+                                        "start_time": 480,
+                                        "end_time": 1020
+                                    },
+                                    "Saturday": {
+                                        "shift_id": "Shift_0800",
+                                        "start_time": 480,
+                                        "end_time": 1020
+                                    }
+                                }
+                            },
+                            "Agent_69": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Monday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Wednesday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Thursday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Saturday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Sunday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    }
+                                }
+                            },
+                            "Agent_70": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Tuesday": {
+                                        "shift_id": "Shift_0700",
+                                        "start_time": 420,
+                                        "end_time": 960
+                                    },
+                                    "Thursday": {
+                                        "shift_id": "Shift_0700",
+                                        "start_time": 420,
+                                        "end_time": 960
+                                    },
+                                    "Friday": {
+                                        "shift_id": "Shift_0700",
+                                        "start_time": 420,
+                                        "end_time": 960
+                                    },
+                                    "Saturday": {
+                                        "shift_id": "Shift_0700",
+                                        "start_time": 420,
+                                        "end_time": 960
+                                    },
+                                    "Sunday": {
+                                        "shift_id": "Shift_0700",
+                                        "start_time": 420,
+                                        "end_time": 960
+                                    }
+                                }
+                            },
+                            "Agent_71": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Monday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Wednesday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Thursday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Saturday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Sunday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    }
+                                }
+                            },
+                            "Agent_72": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Tuesday": {
+                                        "shift_id": "Shift_1200",
+                                        "start_time": 720,
+                                        "end_time": 1260
+                                    },
+                                    "Wednesday": {
+                                        "shift_id": "Shift_1200",
+                                        "start_time": 720,
+                                        "end_time": 1260
+                                    },
+                                    "Friday": {
+                                        "shift_id": "Shift_1200",
+                                        "start_time": 720,
+                                        "end_time": 1260
+                                    },
+                                    "Saturday": {
+                                        "shift_id": "Shift_1200",
+                                        "start_time": 720,
+                                        "end_time": 1260
+                                    },
+                                    "Sunday": {
+                                        "shift_id": "Shift_1200",
+                                        "start_time": 720,
+                                        "end_time": 1260
+                                    }
+                                }
+                            },
+                            "Agent_73": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Monday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Thursday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Friday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Saturday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Sunday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    }
+                                }
+                            },
+                            "Agent_74": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Monday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Wednesday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Friday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Saturday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Sunday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    }
+                                }
+                            },
+                            "Agent_75": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Wednesday": {
+                                        "shift_id": "Shift_0700",
+                                        "start_time": 420,
+                                        "end_time": 960
+                                    },
+                                    "Thursday": {
+                                        "shift_id": "Shift_0700",
+                                        "start_time": 420,
+                                        "end_time": 960
+                                    },
+                                    "Friday": {
+                                        "shift_id": "Shift_0700",
+                                        "start_time": 420,
+                                        "end_time": 960
+                                    },
+                                    "Saturday": {
+                                        "shift_id": "Shift_0700",
+                                        "start_time": 420,
+                                        "end_time": 960
+                                    },
+                                    "Sunday": {
+                                        "shift_id": "Shift_0700",
+                                        "start_time": 420,
+                                        "end_time": 960
+                                    }
+                                }
+                            },
+                            "Agent_76": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Monday": {
+                                        "shift_id": "Shift_1100",
+                                        "start_time": 660,
+                                        "end_time": 1200
+                                    },
+                                    "Tuesday": {
+                                        "shift_id": "Shift_1100",
+                                        "start_time": 660,
+                                        "end_time": 1200
+                                    },
+                                    "Wednesday": {
+                                        "shift_id": "Shift_1100",
+                                        "start_time": 660,
+                                        "end_time": 1200
+                                    },
+                                    "Friday": {
+                                        "shift_id": "Shift_1100",
+                                        "start_time": 660,
+                                        "end_time": 1200
+                                    },
+                                    "Saturday": {
+                                        "shift_id": "Shift_1100",
+                                        "start_time": 660,
+                                        "end_time": 1200
+                                    }
+                                }
+                            },
+                            "Agent_77": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Monday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Wednesday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Thursday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Saturday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Sunday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    }
+                                }
+                            },
+                            "Agent_78": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Monday": {
+                                        "shift_id": "Shift_0700",
+                                        "start_time": 420,
+                                        "end_time": 960
+                                    },
+                                    "Tuesday": {
+                                        "shift_id": "Shift_0700",
+                                        "start_time": 420,
+                                        "end_time": 960
+                                    },
+                                    "Thursday": {
+                                        "shift_id": "Shift_0700",
+                                        "start_time": 420,
+                                        "end_time": 960
+                                    },
+                                    "Friday": {
+                                        "shift_id": "Shift_0700",
+                                        "start_time": 420,
+                                        "end_time": 960
+                                    },
+                                    "Sunday": {
+                                        "shift_id": "Shift_0700",
+                                        "start_time": 420,
+                                        "end_time": 960
+                                    }
+                                }
+                            },
+                            "Agent_79": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Monday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Tuesday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Thursday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Saturday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Sunday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    }
+                                }
+                            },
+                            "Agent_80": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Monday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Tuesday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Friday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Saturday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Sunday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    }
+                                }
+                            },
+                            "Agent_81": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Monday": {
+                                        "shift_id": "Shift_1000",
+                                        "start_time": 600,
+                                        "end_time": 1140
+                                    },
+                                    "Tuesday": {
+                                        "shift_id": "Shift_1000",
+                                        "start_time": 600,
+                                        "end_time": 1140
+                                    },
+                                    "Thursday": {
+                                        "shift_id": "Shift_1000",
+                                        "start_time": 600,
+                                        "end_time": 1140
+                                    },
+                                    "Friday": {
+                                        "shift_id": "Shift_1000",
+                                        "start_time": 600,
+                                        "end_time": 1140
+                                    },
+                                    "Sunday": {
+                                        "shift_id": "Shift_1000",
+                                        "start_time": 600,
+                                        "end_time": 1140
+                                    }
+                                }
+                            },
+                            "Agent_82": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Monday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Tuesday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Thursday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Friday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Saturday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    }
+                                }
+                            },
+                            "Agent_83": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Tuesday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Wednesday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Thursday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Friday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Sunday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    }
+                                }
+                            },
+                            "Agent_84": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Monday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Tuesday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Wednesday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Thursday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    },
+                                    "Saturday": {
+                                        "shift_id": "Shift_0600",
+                                        "start_time": 360,
+                                        "end_time": 900
+                                    }
+                                }
+                            },
+                            "Agent_85": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Monday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Tuesday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Wednesday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Thursday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Sunday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    }
+                                }
+                            },
+                            "Agent_86": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Monday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Tuesday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Wednesday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Thursday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Saturday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    }
+                                }
+                            },
+                            "Agent_87": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Tuesday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Wednesday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Thursday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Friday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Sunday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    }
+                                }
+                            },
+                            "Agent_88": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Monday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Tuesday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Wednesday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Saturday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Sunday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    }
+                                }
+                            },
+                            "Agent_89": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Monday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Tuesday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Wednesday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Thursday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Saturday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    }
+                                }
+                            },
+                            "Agent_90": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Monday": {
+                                        "shift_id": "Shift_0700",
+                                        "start_time": 420,
+                                        "end_time": 960
+                                    },
+                                    "Tuesday": {
+                                        "shift_id": "Shift_0700",
+                                        "start_time": 420,
+                                        "end_time": 960
+                                    },
+                                    "Wednesday": {
+                                        "shift_id": "Shift_0700",
+                                        "start_time": 420,
+                                        "end_time": 960
+                                    },
+                                    "Thursday": {
+                                        "shift_id": "Shift_0700",
+                                        "start_time": 420,
+                                        "end_time": 960
+                                    },
+                                    "Friday": {
+                                        "shift_id": "Shift_0700",
+                                        "start_time": 420,
+                                        "end_time": 960
+                                    }
+                                }
+                            },
+                            "Agent_91": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Monday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Tuesday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Thursday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Friday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Saturday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    }
+                                }
+                            },
+                            "Agent_92": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Monday": {
+                                        "shift_id": "Shift_1200",
+                                        "start_time": 720,
+                                        "end_time": 1260
+                                    },
+                                    "Tuesday": {
+                                        "shift_id": "Shift_1200",
+                                        "start_time": 720,
+                                        "end_time": 1260
+                                    },
+                                    "Wednesday": {
+                                        "shift_id": "Shift_1200",
+                                        "start_time": 720,
+                                        "end_time": 1260
+                                    },
+                                    "Saturday": {
+                                        "shift_id": "Shift_1200",
+                                        "start_time": 720,
+                                        "end_time": 1260
+                                    },
+                                    "Sunday": {
+                                        "shift_id": "Shift_1200",
+                                        "start_time": 720,
+                                        "end_time": 1260
+                                    }
+                                }
+                            },
+                            "Agent_93": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Monday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Tuesday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Wednesday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Thursday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Saturday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    }
+                                }
+                            },
+                            "Agent_94": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Monday": {
+                                        "shift_id": "Shift_0700",
+                                        "start_time": 420,
+                                        "end_time": 960
+                                    },
+                                    "Tuesday": {
+                                        "shift_id": "Shift_0700",
+                                        "start_time": 420,
+                                        "end_time": 960
+                                    },
+                                    "Wednesday": {
+                                        "shift_id": "Shift_0700",
+                                        "start_time": 420,
+                                        "end_time": 960
+                                    },
+                                    "Thursday": {
+                                        "shift_id": "Shift_0700",
+                                        "start_time": 420,
+                                        "end_time": 960
+                                    },
+                                    "Saturday": {
+                                        "shift_id": "Shift_0700",
+                                        "start_time": 420,
+                                        "end_time": 960
+                                    }
+                                }
+                            },
+                            "Agent_95": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Monday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Tuesday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Wednesday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Thursday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Friday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    }
+                                }
+                            },
+                            "Agent_96": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Monday": {
+                                        "shift_id": "Shift_0700",
+                                        "start_time": 420,
+                                        "end_time": 960
+                                    },
+                                    "Tuesday": {
+                                        "shift_id": "Shift_0700",
+                                        "start_time": 420,
+                                        "end_time": 960
+                                    },
+                                    "Wednesday": {
+                                        "shift_id": "Shift_0700",
+                                        "start_time": 420,
+                                        "end_time": 960
+                                    },
+                                    "Thursday": {
+                                        "shift_id": "Shift_0700",
+                                        "start_time": 420,
+                                        "end_time": 960
+                                    },
+                                    "Saturday": {
+                                        "shift_id": "Shift_0700",
+                                        "start_time": 420,
+                                        "end_time": 960
+                                    }
+                                }
+                            },
+                            "Agent_97": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Monday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Wednesday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Thursday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Friday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    },
+                                    "Saturday": {
+                                        "shift_id": "Shift_1300",
+                                        "start_time": 780,
+                                        "end_time": 1320
+                                    }
+                                }
+                            },
+                            "Agent_98": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Monday": {
+                                        "shift_id": "Shift_1200",
+                                        "start_time": 720,
+                                        "end_time": 1260
+                                    },
+                                    "Tuesday": {
+                                        "shift_id": "Shift_1200",
+                                        "start_time": 720,
+                                        "end_time": 1260
+                                    },
+                                    "Thursday": {
+                                        "shift_id": "Shift_1200",
+                                        "start_time": 720,
+                                        "end_time": 1260
+                                    },
+                                    "Saturday": {
+                                        "shift_id": "Shift_1200",
+                                        "start_time": 720,
+                                        "end_time": 1260
+                                    },
+                                    "Sunday": {
+                                        "shift_id": "Shift_1200",
+                                        "start_time": 720,
+                                        "end_time": 1260
+                                    }
+                                }
+                            },
+                            "Agent_99": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Monday": {
+                                        "shift_id": "Shift_0900",
+                                        "start_time": 540,
+                                        "end_time": 1080
+                                    },
+                                    "Tuesday": {
+                                        "shift_id": "Shift_0900",
+                                        "start_time": 540,
+                                        "end_time": 1080
+                                    },
+                                    "Wednesday": {
+                                        "shift_id": "Shift_0900",
+                                        "start_time": 540,
+                                        "end_time": 1080
+                                    },
+                                    "Thursday": {
+                                        "shift_id": "Shift_0900",
+                                        "start_time": 540,
+                                        "end_time": 1080
+                                    },
+                                    "Friday": {
+                                        "shift_id": "Shift_0900",
+                                        "start_time": 540,
+                                        "end_time": 1080
+                                    }
+                                }
+                            },
+                            "Agent_100": {
+                                "compliant": true,
+                                "days_worked": 5,
+                                "violations": [],
+                                "shift_pattern": {
+                                    "Monday": {
+                                        "shift_id": "Shift_1100",
+                                        "start_time": 660,
+                                        "end_time": 1200
+                                    },
+                                    "Wednesday": {
+                                        "shift_id": "Shift_1100",
+                                        "start_time": 660,
+                                        "end_time": 1200
+                                    },
+                                    "Thursday": {
+                                        "shift_id": "Shift_1100",
+                                        "start_time": 660,
+                                        "end_time": 1200
+                                    },
+                                    "Friday": {
+                                        "shift_id": "Shift_1100",
+                                        "start_time": 660,
+                                        "end_time": 1200
+                                    },
+                                    "Saturday": {
+                                        "shift_id": "Shift_1100",
+                                        "start_time": 660,
+                                        "end_time": 1200
+                                    }
+                                }
+                            }
+                        },
+                        "compliance_rate": 1.0,
+                        "total_compliant": 100,
+                        "total_agents": 100,
+                        "total_violations": 0
+                    }
+                },
+                "optimization_strategy": "PrioritizeCoverageThenSmooth"
+            }
+        }
+    }
+}

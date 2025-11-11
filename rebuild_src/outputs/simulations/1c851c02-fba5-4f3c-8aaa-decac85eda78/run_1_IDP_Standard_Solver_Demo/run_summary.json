@@ -1,0 +1,60 @@
+{
+    "scenario_name": "IDP_Standard_Solver_Demo",
+    "description": "Comparison run using standard MinimizePenalties strategy with IDP forecast data",
+    "status": "SUCCESS",
+    "results": {
+        "schedule_file": "outputs/simulations\\1c851c02-fba5-4f3c-8aaa-decac85eda78\\run_1_IDP_Standard_Solver_Demo\\optimized_schedule.csv",
+        "metrics_file": "outputs/simulations\\1c851c02-fba5-4f3c-8aaa-decac85eda78\\run_1_IDP_Standard_Solver_Demo\\metrics.json",
+        "report_file": "outputs/simulations\\1c851c02-fba5-4f3c-8aaa-decac85eda78\\run_1_IDP_Standard_Solver_Demo\\scheduling_report.html",
+        "metrics_summary": {
+            "coverage_ratio": 1.099436034431582,
+            "total_understaffed_intervals": 26,
+            "total_overstaffed_intervals": 129,
+            "total_absolute_gap": 1054,
+            "day_off_distribution": {
+                "Sunday": 8,
+                "Monday": 1,
+                "Friday-Monday-Sunday": 1,
+                "": 17,
+                "Sunday-Thursday-Tuesday": 1,
+                "Thursday": 7,
+                "Friday-Monday": 1,
+                "Sunday-Thursday": 1,
+                "Wednesday": 5,
+                "Saturday-Thursday": 1,
+                "Monday-Thursday": 1,
+                "Tuesday": 5,
+                "Sunday-Tuesday": 2,
+                "Monday-Sunday": 2,
+                "Friday-Saturday": 2,
+                "Saturday": 2,
+                "Sunday-Thursday-Wednesday": 1,
+                "Thursday-Wednesday": 2,
+                "Friday-Sunday-Tuesday-Wednesday": 1,
+                "Saturday-Wednesday": 2,
+                "Friday-Saturday-Thursday": 1,
+                "Saturday-Sunday-Tuesday": 1,
+                "Saturday-Sunday-Thursday": 1,
+                "Friday": 4,
+                "Friday-Saturday-Sunday-Wednesday": 2,
+                "Saturday-Sunday-Wednesday": 2,
+                "Saturday-Sunday": 2,
+                "Monday-Wednesday": 1,
+                "Friday-Saturday-Sunday-Thursday-Tuesday-Wednesday": 1,
+                "Friday-Sunday-Thursday": 1,
+                "Monday-Saturday-Sunday-Tuesday-Wednesday": 1,
+                "Friday-Saturday-Sunday-Tuesday": 1,
+                "Friday-Wednesday": 1,
+                "Friday-Thursday": 1,
+                "Friday-Saturday-Sunday-Thursday-Wednesday": 1,
+                "Friday-Saturday-Sunday": 1
+            },
+            "solver_metrics": {
+                "total_understaffing": 17,
+                "total_overstaffing": 862,
+                "objective_value": 18940.0,
+                "optimization_strategy": "MinimizePenalties"
+            }
+        }
+    }
+}

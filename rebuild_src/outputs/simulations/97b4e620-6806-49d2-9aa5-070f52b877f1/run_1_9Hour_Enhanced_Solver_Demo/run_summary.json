@@ -1,0 +1,7 @@
+{
+    "scenario_name": "9Hour_Enhanced_Solver_Demo",
+    "description": "Demonstration of enhanced two-stage solver with 9-hour shifts using PrioritizeCoverageThenSmooth strategy",
+    "status": "ERROR",
+    "results": {},
+    "error_message": "Error: File not found at rebuild_src/idp_forecast.csv"
+}

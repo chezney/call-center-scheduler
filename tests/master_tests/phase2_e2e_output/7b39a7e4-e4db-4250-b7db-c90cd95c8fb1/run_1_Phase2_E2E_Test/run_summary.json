@@ -1,0 +1,26 @@
+{
+    "scenario_name": "Phase2_E2E_Test",
+    "description": "End-to-end test scenario for Phase 2 validation",
+    "status": "SUCCESS",
+    "results": {
+        "schedule_file": "C:\\Python\\Scheduler-main\\tests\\master_tests\\phase2_e2e_output\\7b39a7e4-e4db-4250-b7db-c90cd95c8fb1\\run_1_Phase2_E2E_Test\\optimized_schedule.csv",
+        "metrics_file": "C:\\Python\\Scheduler-main\\tests\\master_tests\\phase2_e2e_output\\7b39a7e4-e4db-4250-b7db-c90cd95c8fb1\\run_1_Phase2_E2E_Test\\metrics.json",
+        "report_file": "C:\\Python\\Scheduler-main\\tests\\master_tests\\phase2_e2e_output\\7b39a7e4-e4db-4250-b7db-c90cd95c8fb1\\run_1_Phase2_E2E_Test\\scheduling_report.html",
+        "metrics_summary": {
+            "coverage_ratio": 0.843585237258348,
+            "total_understaffed_intervals": 252,
+            "total_overstaffed_intervals": 192,
+            "total_absolute_gap": 1652,
+            "day_off_distribution": {
+                "Saturday-Sunday": 4,
+                "Monday-Tuesday": 4,
+                "Thursday-Wednesday": 4
+            },
+            "solver_metrics": {
+                "total_understaffing": 0,
+                "total_overstaffing": 1920,
+                "objective_value": 1920.0
+            }
+        }
+    }
+}

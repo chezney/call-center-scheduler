@@ -1,0 +1,7 @@
+{
+    "scenario_name": "Web_Simulation_20250710_235008",
+    "description": "Web simulation run at 2025-07-10T23:50:12.179491",
+    "status": "ERROR",
+    "results": {},
+    "error_message": "Error: File not found at uploads\\20250710_191403_idp_forecast.csv"
+}

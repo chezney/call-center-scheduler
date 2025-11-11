@@ -1,0 +1,1339 @@
+r{% extends "base.html" %}
+
+{% block title %}Configuration - Teleperformance Scheduling{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h1 class="display-6 fw-bold text-primary mb-0">
+            <i class="bi bi-gear me-3"></i>Scheduling Configuration
+        </h1>
+        <p class="lead text-muted">Manage scheduling parameters and optimization settings</p>
+    </div>
+</div>
+
+<!-- Configuration Profile Management -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-collection me-2"></i>Configuration Profiles</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <label for="profileSelect" class="form-label fw-bold">Load Existing Profile:</label>
+                        <div class="input-group">
+                            <select class="form-select" id="profileSelect">
+                                <option value="">Select a profile...</option>
+                                {% for profile in profiles %}
+                                    <option value="{{ profile }}">{{ profile }}</option>
+                                {% endfor %}
+                            </select>
+                            <button class="btn btn-outline-primary" type="button" onclick="loadProfile()">
+                                <i class="bi bi-download me-1"></i>Load
+                            </button>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="profileName" class="form-label fw-bold">Save Current Configuration:</label>
+                        <div class="input-group">
+                            <input type="text" class="form-control" id="profileName" placeholder="Enter profile name...">
+                            <button class="btn btn-success" type="button" onclick="saveProfile()">
+                                <i class="bi bi-save me-1"></i>Save
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mt-3">
+                    <button class="btn btn-primary" type="button" onclick="setAsCurrentConfig()">
+                        <i class="bi bi-check-circle me-2"></i>Set as Current Configuration
+                    </button>
+                    <button class="btn btn-success me-2" type="button" onclick="saveCurrentProfile()">
+                        <i class="bi bi-floppy me-2"></i>Save Profile
+                    </button>
+                    <button class="btn btn-outline-secondary" type="button" onclick="resetToDefaults()">
+                        <i class="bi bi-arrow-clockwise me-2"></i>Reset to Defaults
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Configuration Form -->
+<form id="configForm">
+    <div class="row">
+        <!-- Basic Settings -->
+        <div class="col-lg-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-sliders me-2"></i>Basic Settings</h5>
+                </div>
+                <div class="card-body">
+                    <!-- FTE Configuration -->
+                    <div class="mb-4">
+                        <h6 class="fw-bold text-primary">Workforce</h6>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <label for="totalFte" class="form-label">Total FTE</label>
+                                <input type="number" class="form-control" id="totalFte" min="1" max="1000" value="50">
+                                <div class="form-text">Number of full-time equivalent employees</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="teamSize" class="form-label">Team Size</label>
+                                <input type="number" class="form-control" id="teamSize" min="1" max="50" value="10">
+                                <div class="form-text">Maximum agents per team</div>
+                            </div>
+                        </div>
+                        <div class="mt-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="enableTeamConstraints">
+                                <label class="form-check-label" for="enableTeamConstraints">
+                                    Enable team size constraints
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Shift Configuration -->
+                    <div class="mb-4">
+                        <h6 class="fw-bold text-primary">Shift Settings</h6>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <label for="shiftLength" class="form-label">Shift Length (hours)</label>
+                                <input type="number" class="form-control" id="shiftLength" min="1" max="24" step="0.5" value="8">
+                                <div class="form-text">Duration of each shift</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="maxShiftsPerDay" class="form-label">Max Shifts per Day</label>
+                                <input type="number" class="form-control" id="maxShiftsPerDay" min="1" max="3" value="1">
+                                <div class="form-text">Maximum shifts per employee per day</div>
+                            </div>
+                        </div>
+                        <div class="row mt-3">
+                            <div class="col-md-6">
+                                <label for="minStaffPerShift" class="form-label">Min Staff per Shift</label>
+                                <input type="number" class="form-control" id="minStaffPerShift" min="0" max="10" value="1">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="minStaffPerInterval" class="form-label">Min Staff per Interval</label>
+                                <input type="number" class="form-control" id="minStaffPerInterval" min="0" max="10" value="0">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Operational Hours -->
+                    <div class="mb-4">
+                        <h6 class="fw-bold text-primary">Operational Hours</h6>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <label for="operationalStart" class="form-label">Start Time</label>
+                                <input type="time" class="form-control" id="operationalStart" value="00:00">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="operationalEnd" class="form-label">End Time</label>
+                                <input type="time" class="form-control" id="operationalEnd" value="23:59">
+                            </div>
+                        </div>
+                        <div class="mt-3">
+                            <label for="startOfWeek" class="form-label">Start of Week</label>
+                            <select class="form-select" id="startOfWeek">
+                                <option value="Sunday">Sunday</option>
+                                <option value="Monday">Monday</option>
+                                <option value="Tuesday">Tuesday</option>
+                                <option value="Wednesday">Wednesday</option>
+                                <option value="Thursday">Thursday</option>
+                                <option value="Friday">Friday</option>
+                                <option value="Saturday">Saturday</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Optimization Settings -->
+        <div class="col-lg-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-cpu me-2"></i>Optimization Settings</h5>
+                </div>
+                <div class="card-body">
+                    <!-- Solver Configuration -->
+                    <div class="mb-4">
+                        <h6 class="fw-bold text-primary">Solver Parameters</h6>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <label for="iterations" class="form-label">Iterations</label>
+                                <input type="number" class="form-control" id="iterations" min="1" max="1000" value="100">
+                                <div class="form-text">Number of optimization iterations</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="solverTimeout" class="form-label">Timeout (seconds)</label>
+                                <input type="number" class="form-control" id="solverTimeout" min="10" max="3600" value="300">
+                                <div class="form-text">Maximum solver runtime</div>
+                            </div>
+                        </div>
+                        <div class="mt-3">
+                            <label for="objectiveFunction" class="form-label">Objective Function</label>
+                            <select class="form-select" id="objectiveFunction">
+                                <option value="minimize_understaffing">Minimize Understaffing</option>
+                                <option value="minimize_cost">Minimize Cost</option>
+                                <option value="maximize_coverage">Maximize Coverage</option>
+                            </select>
+                        </div>
+                        <div class="mt-3">
+                            <label for="optimizationStrategy" class="form-label">Optimization Strategy</label>
+                            <select class="form-select" id="optimizationStrategy">
+                                <option value="MinimizePenalties">Minimize Penalties (Standard)</option>
+                                <option value="PrioritizeCoverageThenSmooth">Prioritize Coverage Then Smooth</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <!-- Penalty Weights -->
+                    <div class="mb-4">
+                        <h6 class="fw-bold text-primary">Penalty Weights</h6>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <label for="overstaffingPenalty" class="form-label">Overstaffing Penalty</label>
+                                <input type="number" class="form-control" id="overstaffingPenalty" min="0" max="10" step="0.1" value="1.0">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="smoothingPenalty" class="form-label">Smoothing Penalty</label>
+                                <input type="number" class="form-control" id="smoothingPenalty" min="0" max="10" step="0.1" value="0.5">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Demand Analysis -->
+                    <div class="mb-4">
+                        <h6 class="fw-bold text-primary">Demand Analysis</h6>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <label for="forecastHorizon" class="form-label">Forecast Horizon (days)</label>
+                                <input type="number" class="form-control" id="forecastHorizon" min="1" max="30" value="7">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="demandSmoothing" class="form-label">Demand Smoothing Factor</label>
+                                <input type="number" class="form-control" id="demandSmoothing" min="0" max="1" step="0.1" value="0.5">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Shift Scoring -->
+                    <div class="mb-4">
+                        <h6 class="fw-bold text-primary">Shift Scoring</h6>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <label for="preferenceWeight" class="form-label">Preference Weight</label>
+                                <input type="number" class="form-control" id="preferenceWeight" min="0" max="1" step="0.1" value="0.5">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="costWeight" class="form-label">Cost Weight</label>
+                                <input type="number" class="form-control" id="costWeight" min="0" max="1" step="0.1" value="0.5">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Scheduling Restrictions -->
+    <div class="row">
+        <div class="col-12 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-shield-check me-2"></i>Scheduling Restrictions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <!-- Work Days Restriction -->
+                        <div class="col-lg-6 mb-4">
+                            <div class="border rounded p-3 h-100">
+                                <div class="form-check mb-3">
+                                    <input class="form-check-input" type="checkbox" id="enableWorkDays" checked>
+                                    <label class="form-check-label fw-bold" for="enableWorkDays">
+                                        Work Days per Week
+                                    </label>
+                                </div>
+                                <div class="row">
+                                    <div class="col-6">
+                                        <label for="minWorkDays" class="form-label">Minimum Days</label>
+                                        <input type="number" class="form-control" id="minWorkDays" min="1" max="7" value="5">
+                                    </div>
+                                    <div class="col-6">
+                                        <label for="maxWorkDays" class="form-label">Maximum Days</label>
+                                        <input type="number" class="form-control" id="maxWorkDays" min="1" max="7" value="5">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Enhanced Consecutive Days Restriction -->
+                        <div class="col-lg-12 mb-4">
+                            <div class="border rounded p-3 h-100">
+                                <div class="form-check mb-3">
+                                    <input class="form-check-input" type="checkbox" id="enableConsecutiveDays">
+                                    <label class="form-check-label fw-bold" for="enableConsecutiveDays">
+                                        <i class="bi bi-calendar-range me-2"></i>Enhanced Consecutive Days Restrictions
+                                    </label>
+                                </div>
+                                
+                                <!-- Basic Consecutive Days Settings -->
+                                <div class="row mb-3">
+                                    <div class="col-md-3">
+                                        <label for="maxConsecutiveWork" class="form-label">Max Consecutive Work Days</label>
+                                        <input type="number" class="form-control" id="maxConsecutiveWork" min="1" max="14" value="5">
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label for="minConsecutiveOff" class="form-label">Min Consecutive Days Off</label>
+                                        <input type="number" class="form-control" id="minConsecutiveOff" min="1" max="7" value="1">
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label for="consecutiveDaysViolationPenalty" class="form-label">Violation Penalty Weight</label>
+                                        <input type="number" class="form-control" id="consecutiveDaysViolationPenalty" min="0" max="10" step="0.1" value="1.0">
+                                        <div class="form-text">Higher values enforce stricter compliance</div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="row">
+                                            <div class="col-6">
+                                                <label for="minCoverageThreshold" class="form-label">Min Coverage Threshold</label>
+                                                <input type="number" class="form-control" id="minCoverageThreshold" min="0" max="1" step="0.1" value="0.8">
+                                            </div>
+                                            <div class="col-6">
+                                                <label for="criticalCoverageThreshold" class="form-label">Critical Coverage Threshold</label>
+                                                <input type="number" class="form-control" id="criticalCoverageThreshold" min="0" max="1" step="0.1" value="0.6">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Enhanced Features -->
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <h6 class="fw-bold text-danger mb-2">
+                                            <i class="fas fa-exclamation-triangle me-1"></i>Consecutive Days Override Settings
+                                        </h6>
+                                        <div class="alert alert-warning py-2 mb-3">
+                                            <small><strong>⚠️ Important:</strong> These settings can override your consecutive days limits. Disable all for strict enforcement.</small>
+                                        </div>
+                                        <div class="form-check mb-2">
+                                            <input class="form-check-input" type="checkbox" id="allowConsecutiveCoverageOverride">
+                                            <label class="form-check-label" for="allowConsecutiveCoverageOverride">
+                                                Allow Coverage Override
+                                                <i class="fas fa-question-circle text-muted ms-1"
+                                                   data-bs-toggle="tooltip"
+                                                   data-bs-placement="right"
+                                                   title="⚠️ OVERRIDE SETTING: When enabled, agents can work beyond consecutive day limits if coverage demands require it. Disable for strict consecutive day limits."></i>
+                                            </label>
+                                            <div class="form-text text-warning">⚠️ Can override consecutive day limits for critical coverage</div>
+                                        </div>
+                                        <div class="form-check mb-2">
+                                            <input class="form-check-input" type="checkbox" id="consecutiveDistributeByDemand">
+                                            <label class="form-check-label" for="consecutiveDistributeByDemand">
+                                                Override for High Demand
+                                                <i class="fas fa-question-circle text-muted ms-1"
+                                                   data-bs-toggle="tooltip"
+                                                   data-bs-placement="right"
+                                                   title="⚠️ OVERRIDE SETTING: When enabled, consecutive day limits can be exceeded to meet high demand periods. Disable to enforce strict consecutive day limits regardless of demand."></i>
+                                            </label>
+                                            <div class="form-text text-warning">⚠️ Can override consecutive day limits during high demand</div>
+                                        </div>
+                                        <div class="form-check mb-2">
+                                            <input class="form-check-input" type="checkbox" id="enableConsecutiveDistributionBalancing">
+                                            <label class="form-check-label" for="enableConsecutiveDistributionBalancing">
+                                                Balance Consecutive Days Distribution
+                                                <i class="fas fa-question-circle text-muted ms-1"
+                                                   data-bs-toggle="tooltip"
+                                                   data-bs-placement="right"
+                                                   title="⚠️ OVERRIDE SETTING: When enabled, the system balances consecutive days off distribution among agents over time, which may override individual limits. Disable for strict per-agent limits."></i>
+                                            </label>
+                                            <div class="form-text text-warning">⚠️ Can override consecutive day limits for balanced distribution</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <h6 class="fw-bold text-primary mb-2">Compliance & Tracking</h6>
+                                        <div class="form-check mb-2">
+                                            <input class="form-check-input" type="checkbox" id="logConsecutiveViolations" checked>
+                                            <label class="form-check-label" for="logConsecutiveViolations">
+                                                Log Violations
+                                            </label>
+                                            <div class="form-text">Track compliance violations</div>
+                                        </div>
+                                        <div class="form-check mb-2">
+                                            <input class="form-check-input" type="checkbox" id="enableConsecutiveConstraintRelaxation">
+                                            <label class="form-check-label" for="enableConsecutiveConstraintRelaxation">
+                                                Enable Constraint Relaxation
+                                            </label>
+                                            <div class="form-text">Auto-relax constraints if needed</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Agent Override Management for Consecutive Days -->
+                                <div class="mb-3">
+                                    <h6 class="fw-bold text-primary mb-2">
+                                        <i class="bi bi-person-gear me-2"></i>Agent Consecutive Days Override Settings
+                                    </h6>
+                                    <div class="row">
+                                        <div class="col-md-8">
+                                            <div class="input-group mb-2">
+                                                <input type="text" class="form-control" id="consecutiveAgentOverrideId" placeholder="Enter Agent ID (e.g., Agent_01)">
+                                                <button class="btn btn-outline-primary" type="button" onclick="addConsecutiveAgentOverride()">
+                                                    <i class="bi bi-plus-circle me-1"></i>Add Override
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <button class="btn btn-outline-secondary w-100" type="button" onclick="clearAllConsecutiveOverrides()">
+                                                <i class="bi bi-trash me-1"></i>Clear All
+                                            </button>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Consecutive Days Agent Overrides List -->
+                                    <div id="consecutiveAgentOverridesList" class="border rounded p-2 bg-light" style="min-height: 100px; max-height: 300px; overflow-y: auto;">
+                                        <div class="text-muted text-center py-3" id="noConsecutiveOverridesMessage">
+                                            <i class="bi bi-info-circle me-2"></i>No consecutive days agent overrides configured
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Consecutive Days Constraint Relaxation Settings -->
+                                <div class="mb-3" id="consecutiveConstraintRelaxationSettings" style="display: none;">
+                                    <h6 class="fw-bold text-primary mb-2">
+                                        <i class="bi bi-gear me-2"></i>Consecutive Days Constraint Relaxation Configuration
+                                    </h6>
+                                    <div class="row">
+                                        <div class="col-md-4">
+                                            <label for="consecutiveMaxRelaxationAttempts" class="form-label">Max Relaxation Attempts</label>
+                                            <input type="number" class="form-control" id="consecutiveMaxRelaxationAttempts" min="1" max="10" value="3">
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label for="consecutiveRelaxationStepSize" class="form-label">Relaxation Step Size</label>
+                                            <input type="number" class="form-control" id="consecutiveRelaxationStepSize" min="0.1" max="1.0" step="0.1" value="0.2">
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label for="consecutiveMinPenaltyWeight" class="form-label">Min Penalty Weight</label>
+                                            <input type="number" class="form-control" id="consecutiveMinPenaltyWeight" min="0.1" max="10" step="0.1" value="0.1">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Consistent Shift Pattern -->
+                        <div class="col-lg-6 mb-4">
+                            <div class="border rounded p-3 h-100">
+                                <div class="form-check mb-3">
+                                    <input class="form-check-input" type="checkbox" id="enableConsistentPattern">
+                                    <label class="form-check-label fw-bold" for="enableConsistentPattern">
+                                        Consistent Shift Patterns
+                                    </label>
+                                </div>
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="checkbox" id="enforceSameStartTime" checked>
+                                    <label class="form-check-label" for="enforceSameStartTime">
+                                        Same start time daily
+                                    </label>
+                                </div>
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="checkbox" id="enforceSameEndTime" checked>
+                                    <label class="form-check-label" for="enforceSameEndTime">
+                                        Same end time daily
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="allowPartialWeekPatterns">
+                                    <label class="form-check-label" for="allowPartialWeekPatterns">
+                                        Allow partial week patterns
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Simplified Weekend Work Restriction -->
+                        <div class="col-lg-6 mb-4">
+                            <div class="border rounded p-3 h-100">
+                                <div class="form-check mb-3">
+                                    <input class="form-check-input" type="checkbox" id="enableWeekendWork">
+                                    <label class="form-check-label fw-bold" for="enableWeekendWork">
+                                        <i class="bi bi-calendar-week me-2"></i>Weekend Work Patterns
+                                    </label>
+                                </div>
+                                
+                                <!-- Simplified Weekend Pattern Selection -->
+                                <div class="row mb-3">
+                                    <div class="col-md-12">
+                                        <label for="weekendPattern" class="form-label fw-bold">Weekend Pattern for 5-Day Schedules</label>
+                                        <select class="form-select" id="weekendPattern">
+                                            <option value="full_weekend">Full Weekend - Work both Saturday and Sunday</option>
+                                            <option value="partial_weekend" selected>Partial Weekend - Work either Saturday OR Sunday</option>
+                                            <option value="split_consecutive">Split Consecutive - Work Friday and Monday, weekend off</option>
+                                        </select>
+                                        <div class="form-text">Choose how agents should work weekends in 5-day schedules</div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Weekend Days Configuration -->
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label">Weekend Days:</label>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="weekendSaturday" checked>
+                                            <label class="form-check-label" for="weekendSaturday">Saturday</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="weekendSunday" checked>
+                                            <label class="form-check-label" for="weekendSunday">Sunday</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="violationPenaltyWeight" class="form-label">Violation Penalty Weight</label>
+                                        <input type="number" class="form-control" id="violationPenaltyWeight" min="0" max="100" step="0.1" value="10.0">
+                                        <div class="form-text">Higher values enforce stricter compliance</div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Emergency Override -->
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="allowEmergencyOverride">
+                                            <label class="form-check-label" for="allowEmergencyOverride">
+                                                Allow Emergency Override
+                                                <i class="fas fa-question-circle text-muted ms-1"
+                                                   data-bs-toggle="tooltip"
+                                                   data-bs-placement="right"
+                                                   title="When enabled, patterns can be violated if coverage falls below 80%. Use only for critical coverage situations."></i>
+                                            </label>
+                                            <div class="form-text">Override patterns if coverage < 80%</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="logViolations" checked>
+                                            <label class="form-check-label" for="logViolations">
+                                                Log Violations
+                                            </label>
+                                            <div class="form-text">Track pattern violations</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Pattern Explanation -->
+                                <div class="alert alert-info py-2">
+                                    <small>
+                                        <strong><i class="bi bi-info-circle me-1"></i>Pattern Guide:</strong><br>
+                                        • <strong>Full Weekend:</strong> Agents work both Saturday and Sunday when assigned weekends<br>
+                                        • <strong>Partial Weekend:</strong> Agents work either Saturday OR Sunday, but not both<br>
+                                        • <strong>Split Consecutive:</strong> Agents work Friday and Monday with weekend off for consecutive rest
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Action Buttons -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body text-center">
+                    <button type="button" class="btn btn-success btn-lg me-3" onclick="saveConfiguration()">
+                        <i class="bi bi-check-circle me-2"></i>Apply Configuration
+                    </button>
+                    <button type="button" class="btn btn-outline-primary btn-lg me-3" onclick="validateConfiguration()">
+                        <i class="bi bi-shield-check me-2"></i>Validate Settings
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary btn-lg" onclick="exportConfiguration()">
+                        <i class="bi bi-download me-2"></i>Export JSON
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Configuration data -->
+<script type="application/json" id="config-data">
+{% if current_config %}{{ current_config | tojson }}{% else %}{}{% endif %}
+</script>
+
+<!-- Current profile data -->
+<script type="application/json" id="current-profile-data">
+{% if current_profile_name %}"{{ current_profile_name }}"{% else %}null{% endif %}
+</script>
+
+<script>
+// Load configuration data
+let currentConfig = {};
+let currentProfileName = null;
+
+try {
+    const configElement = document.getElementById('config-data');
+    currentConfig = JSON.parse(configElement.textContent);
+} catch (e) {
+    console.warn('Failed to load configuration data:', e);
+    currentConfig = {};
+}
+
+try {
+    const profileElement = document.getElementById('current-profile-data');
+    currentProfileName = JSON.parse(profileElement.textContent);
+} catch (e) {
+    console.warn('Failed to load current profile data:', e);
+    currentProfileName = null;
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Auto-load current profile if available
+    if (currentProfileName) {
+        autoLoadCurrentProfile(currentProfileName);
+    } else if (currentConfig && Object.keys(currentConfig).length > 0) {
+        loadConfigurationIntoForm(currentConfig);
+    }
+});
+
+function autoLoadCurrentProfile(profileName) {
+    console.log('Auto-loading current profile:', profileName);
+    
+    // Set the profile dropdown to the current profile
+    const profileSelect = document.getElementById('profileSelect');
+    profileSelect.value = profileName;
+    
+    // Add visual indicator for currently loaded profile
+    updateCurrentProfileIndicator(profileName);
+    
+    // Load the profile configuration
+    fetch(`/api/config/load/${profileName}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                currentConfig = data.config;
+                loadConfigurationIntoForm(data.config);
+                console.log(`Auto-loaded profile "${profileName}" successfully`);
+                
+                // Show subtle notification that profile was auto-loaded
+                showAlert(`Current profile "${profileName}" loaded automatically.`, 'info');
+            } else {
+                console.warn('Failed to auto-load current profile:', data.error);
+                // Fall back to loading any existing config
+                if (currentConfig && Object.keys(currentConfig).length > 0) {
+                    loadConfigurationIntoForm(currentConfig);
+                }
+            }
+        })
+        .catch(error => {
+            console.error('Error auto-loading current profile:', error);
+            // Fall back to loading any existing config
+            if (currentConfig && Object.keys(currentConfig).length > 0) {
+                loadConfigurationIntoForm(currentConfig);
+            }
+        });
+}
+
+function updateCurrentProfileIndicator(profileName) {
+    // Add or update the current profile indicator
+    let indicator = document.getElementById('currentProfileIndicator');
+    if (!indicator) {
+        // Create the indicator element
+        indicator = document.createElement('div');
+        indicator.id = 'currentProfileIndicator';
+        indicator.className = 'alert alert-info py-2 mb-3';
+        
+        // Insert it after the profile management section
+        const profileCard = document.querySelector('.card-body');
+        profileCard.insertBefore(indicator, profileCard.firstChild);
+    }
+    
+    indicator.innerHTML = `
+        <div class="d-flex align-items-center">
+            <i class="bi bi-info-circle me-2"></i>
+            <strong>Currently Loaded Profile:</strong>
+            <span class="badge bg-primary ms-2">${profileName}</span>
+            <small class="text-muted ms-2">Make changes and click "Save Profile" to update this profile</small>
+        </div>
+    `;
+}
+
+function loadProfile() {
+    const profileName = document.getElementById('profileSelect').value;
+    if (!profileName) {
+        showAlert('Please select a profile to load.', 'warning');
+        return;
+    }
+    
+    fetch(`/api/config/load/${profileName}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                currentConfig = data.config;
+                loadConfigurationIntoForm(data.config);
+                
+                // Automatically set as current configuration
+                return fetch('/api/config/set_current', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        profile_name: profileName
+                    })
+                });
+            } else {
+                throw new Error(data.error);
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showAlert(`Profile "${profileName}" loaded and set as current configuration.`, 'success');
+            } else {
+                showAlert(`Profile loaded but failed to set as current: ${data.error}`, 'warning');
+            }
+        })
+        .catch(error => {
+            showAlert('Error loading profile: ' + error.message, 'error');
+        });
+}
+
+function saveProfile() {
+    const profileName = document.getElementById('profileName').value.trim();
+    if (!profileName) {
+        showAlert('Please enter a profile name.', 'warning');
+        return;
+    }
+    
+    const config = getConfigurationFromForm();
+    
+    fetch('/api/config/save', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            profile_name: profileName,
+            config: config
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showAlert(data.message, 'success');
+            // Refresh the profile list
+            location.reload();
+        } else {
+            showAlert('Error saving profile: ' + data.error, 'error');
+        }
+    })
+    .catch(error => {
+        showAlert('Error saving profile: ' + error.message, 'error');
+    });
+}
+
+function setAsCurrentConfig() {
+    const profileName = document.getElementById('profileSelect').value;
+    if (!profileName) {
+        showAlert('Please select a profile to set as current.', 'warning');
+        return;
+    }
+    
+    fetch('/api/config/set_current', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            profile_name: profileName
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showAlert(data.message, 'success');
+        } else {
+            showAlert('Error setting current config: ' + data.error, 'error');
+        }
+    })
+    .catch(error => {
+        showAlert('Error setting current config: ' + error.message, 'error');
+    });
+}
+
+function loadConfigurationIntoForm(config) {
+    // Basic settings
+    document.getElementById('totalFte').value = config.fte?.total_fte || 50;
+    document.getElementById('teamSize').value = config.team?.team_size || 10;
+    document.getElementById('enableTeamConstraints').checked = config.team?.enable_team_constraints || false;
+    
+    // Shift settings
+    document.getElementById('shiftLength').value = (config.constants?.shift_length || 480) / 60;
+    document.getElementById('maxShiftsPerDay').value = config.constants?.max_shifts_per_day || 1;
+    document.getElementById('minStaffPerShift').value = config.constants?.min_staff_per_shift || 1;
+    document.getElementById('minStaffPerInterval').value = config.constants?.min_staff_per_interval || 0;
+    
+    // Operational hours
+    const startMinutes = config.constants?.operational_start_time_minutes || 0;
+    const endMinutes = config.constants?.operational_end_time_minutes || 1439;
+    document.getElementById('operationalStart').value = minutesToTime(startMinutes);
+    document.getElementById('operationalEnd').value = minutesToTime(endMinutes);
+    document.getElementById('startOfWeek').value = config.constants?.start_of_week || 'Sunday';
+    
+    // Optimization settings
+    document.getElementById('iterations').value = config.optimization?.iterations || 100;
+    document.getElementById('solverTimeout').value = config.optimization?.solver_timeout_seconds || 300;
+    document.getElementById('objectiveFunction').value = config.optimization?.objective_function || 'minimize_understaffing';
+    document.getElementById('optimizationStrategy').value = config.optimization?.optimization_strategy || 'MinimizePenalties';
+    document.getElementById('overstaffingPenalty').value = config.optimization?.overstaffing_penalty || 1.0;
+    document.getElementById('smoothingPenalty').value = config.optimization?.smoothing_penalty_weight || 0.5;
+    
+    // Demand analysis
+    document.getElementById('forecastHorizon').value = config.demand_analysis?.forecast_horizon_days || 7;
+    document.getElementById('demandSmoothing').value = config.demand_analysis?.demand_smoothing_factor || 0.5;
+    
+    // Shift scoring
+    document.getElementById('preferenceWeight').value = config.shift_scoring?.preference_score_weight || 0.5;
+    document.getElementById('costWeight').value = config.shift_scoring?.cost_score_weight || 0.5;
+    
+    // Restrictions
+    const restrictions = config.restrictions || {};
+    
+    // Work days
+    document.getElementById('enableWorkDays').checked = restrictions.work_days_per_week?.enabled !== false;
+    document.getElementById('minWorkDays').value = restrictions.work_days_per_week?.min_days || 5;
+    document.getElementById('maxWorkDays').value = restrictions.work_days_per_week?.max_days || 5;
+    
+    // Enhanced consecutive days
+    const consecutiveDays = restrictions.consecutive_days || {};
+    document.getElementById('enableConsecutiveDays').checked = consecutiveDays.enabled || false;
+    document.getElementById('maxConsecutiveWork').value = consecutiveDays.max_consecutive_work_days || 5;
+    document.getElementById('minConsecutiveOff').value = consecutiveDays.min_consecutive_days_off || 1;
+    document.getElementById('consecutiveDaysViolationPenalty').value = consecutiveDays.violation_penalty_weight || 1.0;
+    document.getElementById('minCoverageThreshold').value = consecutiveDays.min_coverage_threshold || 0.8;
+    document.getElementById('criticalCoverageThreshold').value = consecutiveDays.critical_coverage_threshold || 0.6;
+    
+    // Enhanced consecutive days features
+    document.getElementById('allowConsecutiveCoverageOverride').checked = consecutiveDays.allow_coverage_override || false;
+    document.getElementById('consecutiveDistributeByDemand').checked = consecutiveDays.distribute_by_demand || false;
+    document.getElementById('enableConsecutiveDistributionBalancing').checked = consecutiveDays.enable_distribution_balancing || false;
+    document.getElementById('logConsecutiveViolations').checked = consecutiveDays.log_violations !== false;
+    document.getElementById('enableConsecutiveConstraintRelaxation').checked = consecutiveDays.constraint_relaxation?.enabled || false;
+    
+    // Consecutive days constraint relaxation settings
+    const consecutiveConstraintRelaxation = consecutiveDays.constraint_relaxation || {};
+    document.getElementById('consecutiveMaxRelaxationAttempts').value = consecutiveConstraintRelaxation.max_relaxation_attempts || 3;
+    document.getElementById('consecutiveRelaxationStepSize').value = consecutiveConstraintRelaxation.relaxation_step_size || 0.2;
+    document.getElementById('consecutiveMinPenaltyWeight').value = consecutiveConstraintRelaxation.min_penalty_weight || 0.1;
+    
+    // Load consecutive days agent overrides
+    loadConsecutiveAgentOverrides(consecutiveDays.agent_overrides || []);
+    
+    // Consistent pattern
+    document.getElementById('enableConsistentPattern').checked = restrictions.consistent_shift_pattern?.enabled || false;
+    document.getElementById('enforceSameStartTime').checked = restrictions.consistent_shift_pattern?.enforce_same_start_time !== false;
+    document.getElementById('enforceSameEndTime').checked = restrictions.consistent_shift_pattern?.enforce_same_end_time !== false;
+    document.getElementById('allowPartialWeekPatterns').checked = restrictions.consistent_shift_pattern?.allow_partial_week_patterns || false;
+    
+    // Simplified weekend work
+    const weekendWork = restrictions.weekend_work || {};
+    document.getElementById('enableWeekendWork').checked = weekendWork.enabled || false;
+    document.getElementById('weekendPattern').value = weekendWork.weekend_pattern || 'partial_weekend';
+    const weekendDays = weekendWork.weekend_days || ['Saturday', 'Sunday'];
+    document.getElementById('weekendSaturday').checked = weekendDays.includes('Saturday');
+    document.getElementById('weekendSunday').checked = weekendDays.includes('Sunday');
+    document.getElementById('violationPenaltyWeight').value = weekendWork.violation_penalty_weight || 10.0;
+    document.getElementById('allowEmergencyOverride').checked = weekendWork.allow_emergency_override || false;
+    document.getElementById('logViolations').checked = weekendWork.log_violations !== false;
+}
+
+function getConfigurationFromForm() {
+    const weekendDays = [];
+    if (document.getElementById('weekendSaturday').checked) weekendDays.push('Saturday');
+    if (document.getElementById('weekendSunday').checked) weekendDays.push('Sunday');
+    
+    // Get operational times with overnight handling
+    const operationalTimes = getOperationalTimesWithOvernight();
+    
+    return {
+        constants: {
+            shift_length: parseInt(document.getElementById('shiftLength').value) * 60,
+            max_shifts_per_day: parseInt(document.getElementById('maxShiftsPerDay').value),
+            min_staff_per_shift: parseInt(document.getElementById('minStaffPerShift').value),
+            operational_start_time_minutes: operationalTimes.start,
+            operational_end_time_minutes: operationalTimes.end,
+            min_staff_per_interval: parseInt(document.getElementById('minStaffPerInterval').value),
+            start_of_week: document.getElementById('startOfWeek').value
+        },
+        pattern_distribution: {
+            use_dynamic_weights: false,
+            default_pattern_weights: {
+                morning: 0.3,
+                afternoon: 0.4,
+                night: 0.3
+            }
+        },
+        demand_analysis: {
+            forecast_horizon_days: parseInt(document.getElementById('forecastHorizon').value),
+            demand_smoothing_factor: parseFloat(document.getElementById('demandSmoothing').value)
+        },
+        shift_scoring: {
+            preference_score_weight: parseFloat(document.getElementById('preferenceWeight').value),
+            cost_score_weight: parseFloat(document.getElementById('costWeight').value)
+        },
+        optimization: {
+            iterations: parseInt(document.getElementById('iterations').value),
+            solver_timeout_seconds: parseInt(document.getElementById('solverTimeout').value),
+            objective_function: document.getElementById('objectiveFunction').value,
+            overstaffing_penalty: parseFloat(document.getElementById('overstaffingPenalty').value),
+            optimization_strategy: document.getElementById('optimizationStrategy').value,
+            smoothing_penalty_weight: parseFloat(document.getElementById('smoothingPenalty').value)
+        },
+        fte: {
+            total_fte: parseInt(document.getElementById('totalFte').value)
+        },
+        team: {
+            team_size: parseInt(document.getElementById('teamSize').value),
+            enable_team_constraints: document.getElementById('enableTeamConstraints').checked
+        },
+        restrictions: {
+            work_days_per_week: {
+                type: "work_days_per_week",
+                enabled: document.getElementById('enableWorkDays').checked,
+                min_days: parseInt(document.getElementById('minWorkDays').value),
+                max_days: parseInt(document.getElementById('maxWorkDays').value)
+            },
+            consecutive_days: {
+                type: "consecutive_days",
+                enabled: document.getElementById('enableConsecutiveDays').checked,
+                max_consecutive_work_days: parseInt(document.getElementById('maxConsecutiveWork').value),
+                min_consecutive_days_off: parseInt(document.getElementById('minConsecutiveOff').value),
+                violation_penalty_weight: parseFloat(document.getElementById('consecutiveDaysViolationPenalty').value),
+                min_coverage_threshold: parseFloat(document.getElementById('minCoverageThreshold').value),
+                critical_coverage_threshold: parseFloat(document.getElementById('criticalCoverageThreshold').value),
+                allow_coverage_override: document.getElementById('allowConsecutiveCoverageOverride').checked,
+                distribute_by_demand: document.getElementById('consecutiveDistributeByDemand').checked,
+                enable_distribution_balancing: document.getElementById('enableConsecutiveDistributionBalancing').checked,
+                log_violations: document.getElementById('logConsecutiveViolations').checked,
+                constraint_relaxation: {
+                    enabled: document.getElementById('enableConsecutiveConstraintRelaxation').checked,
+                    max_relaxation_attempts: parseInt(document.getElementById('consecutiveMaxRelaxationAttempts').value),
+                    relaxation_step_size: parseFloat(document.getElementById('consecutiveRelaxationStepSize').value),
+                    min_penalty_weight: parseFloat(document.getElementById('consecutiveMinPenaltyWeight').value)
+                },
+                agent_overrides: getConsecutiveAgentOverrides()
+            },
+            shift_patterns: {
+                type: "shift_patterns",
+                enabled: false,
+                forbidden_transitions: [],
+                min_hours_between_shifts: 8
+            },
+            weekend_work: {
+                type: "weekend_work",
+                enabled: document.getElementById('enableWeekendWork').checked,
+                weekend_pattern: document.getElementById('weekendPattern').value,
+                weekend_days: weekendDays,
+                violation_penalty_weight: parseFloat(document.getElementById('violationPenaltyWeight').value),
+                allow_emergency_override: document.getElementById('allowEmergencyOverride').checked,
+                log_violations: document.getElementById('logViolations').checked
+            },
+            consistent_shift_pattern: {
+                type: "consistent_shift_pattern",
+                enabled: document.getElementById('enableConsistentPattern').checked,
+                enforce_same_start_time: document.getElementById('enforceSameStartTime').checked,
+                enforce_same_end_time: document.getElementById('enforceSameEndTime').checked,
+                allow_partial_week_patterns: document.getElementById('allowPartialWeekPatterns').checked
+            }
+        },
+        additional_parameters: {
+            notes: "Configuration created via web interface"
+        }
+    };
+}
+
+function saveConfiguration() {
+    const config = getConfigurationFromForm();
+    
+    // Send configuration to server for temporary application
+    fetch('/api/config/apply', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            config: config
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            currentConfig = config;
+            showAlert(data.message + ' The run simulation page will show updated values on next visit.', 'success');
+            
+            // Store a flag to indicate configuration was updated
+            localStorage.setItem('configurationUpdated', Date.now().toString());
+            localStorage.setItem('updatedFTE', config.fte.total_fte.toString());
+        } else {
+            showAlert('Error applying configuration: ' + data.error, 'error');
+        }
+    })
+    .catch(error => {
+        showAlert('Error applying configuration: ' + error.message, 'error');
+    });
+}
+
+function saveCurrentProfile() {
+    // Check if a profile is currently loaded
+    const profileName = document.getElementById('profileSelect').value;
+    if (!profileName) {
+        showAlert('No profile loaded. Please load a profile first before saving changes.', 'warning');
+        return;
+    }
+    
+    const config = getConfigurationFromForm();
+    
+    // Send configuration to server to save to current profile
+    fetch('/api/config/save_current', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            config: config
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            currentConfig = config;
+            const savedProfileName = data.profile_name || profileName;
+            showAlert(`Profile "${savedProfileName}" saved successfully.`, 'success');
+            
+            // Auto-apply the configuration like setAsCurrentConfig does
+            return fetch('/api/config/set_current', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    profile_name: savedProfileName
+                })
+            });
+        } else {
+            throw new Error(data.error);
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showAlert(`Profile saved and applied as current configuration.`, 'success');
+        } else {
+            showAlert(`Profile saved but failed to apply: ${data.error}`, 'warning');
+        }
+    })
+    .catch(error => {
+        showAlert('Error saving profile: ' + error.message, 'error');
+        console.error('Save profile error:', error);
+    });
+}
+
+function validateConfiguration() {
+    try {
+        const config = getConfigurationFromForm();
+        
+        // Basic validation
+        if (config.constants.shift_length <= 0) {
+            throw new Error('Shift length must be greater than 0');
+        }
+        
+        if (config.fte.total_fte <= 0) {
+            throw new Error('Total FTE must be greater than 0');
+        }
+        
+        if (config.restrictions.work_days_per_week.enabled) {
+            if (config.restrictions.work_days_per_week.min_days > config.restrictions.work_days_per_week.max_days) {
+                throw new Error('Minimum work days cannot be greater than maximum work days');
+            }
+        }
+        
+        showAlert('Configuration is valid!', 'success');
+    } catch (error) {
+        showAlert('Validation error: ' + error.message, 'error');
+    }
+}
+
+function resetToDefaults() {
+    if (confirm('Are you sure you want to reset all settings to defaults? This will lose any unsaved changes.')) {
+        // Reset to default configuration
+        const defaultConfig = {
+            constants: {
+                shift_length: 480,
+                max_shifts_per_day: 1,
+                min_staff_per_shift: 1,
+                operational_start_time_minutes: 0,
+                operational_end_time_minutes: 1439,
+                min_staff_per_interval: 0,
+                start_of_week: "Sunday"
+            },
+            fte: { total_fte: 50 },
+            team: { team_size: 10, enable_team_constraints: false },
+            optimization: {
+                iterations: 100,
+                solver_timeout_seconds: 300,
+                objective_function: "minimize_understaffing",
+                overstaffing_penalty: 1.0,
+                optimization_strategy: "MinimizePenalties",
+                smoothing_penalty_weight: 0.5
+            },
+            demand_analysis: {
+                forecast_horizon_days: 7,
+                demand_smoothing_factor: 0.5
+            },
+            shift_scoring: {
+                preference_score_weight: 0.5,
+                cost_score_weight: 0.5
+            },
+            restrictions: {
+                work_days_per_week: {
+                    enabled: true,
+                    min_days: 5,
+                    max_days: 5
+                },
+                consecutive_days: {
+                    enabled: false,
+                    max_consecutive_work_days: 5,
+                    min_consecutive_days_off: 1
+                },
+                consistent_shift_pattern: {
+                    enabled: false,
+                    enforce_same_start_time: true,
+                    enforce_same_end_time: true,
+                    allow_partial_week_patterns: false
+                },
+                weekend_work: {
+                    enabled: false,
+                    max_weekend_days: 1,
+                    weekend_days: ['Saturday', 'Sunday']
+                }
+            }
+        };
+        
+        loadConfigurationIntoForm(defaultConfig);
+        showAlert('Configuration reset to defaults.', 'info');
+    }
+}
+
+function exportConfiguration() {
+    const config = getConfigurationFromForm();
+    const dataStr = JSON.stringify(config, null, 2);
+    const dataBlob = new Blob([dataStr], {type: 'application/json'});
+    
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(dataBlob);
+    link.download = 'scheduling_config_' + new Date().toISOString().slice(0, 10) + '.json';
+    link.click();
+    
+    showAlert('Configuration exported successfully!', 'success');
+}
+
+function minutesToTime(minutes) {
+    const hours = Math.floor(minutes / 60);
+    const mins = minutes % 60;
+    return `${hours.toString().padStart(2, '0')}:${mins.toString().padStart(2, '0')}`;
+}
+
+function timeToMinutes(timeStr) {
+    const [hours, minutes] = timeStr.split(':').map(Number);
+    return hours * 60 + minutes;
+}
+
+function getOperationalTimesWithOvernight() {
+    const startTimeStr = document.getElementById('operationalStart').value;
+    const endTimeStr = document.getElementById('operationalEnd').value;
+    
+    let startMinutes = timeToMinutes(startTimeStr);
+    let endMinutes = timeToMinutes(endTimeStr);
+    
+    // Check if end time is before start time (indicates overnight)
+    if (endMinutes <= startMinutes) {
+        // Add 24 hours (1440 minutes) to end time for overnight
+        endMinutes += 1440;
+    }
+    
+    return {
+        start: startMinutes,
+        end: endMinutes
+    };
+}
+
+// Simplified Weekend Restriction Functions (removed complex agent overrides)
+
+// Enhanced Consecutive Days Restriction Functions
+let consecutiveAgentOverrides = [];
+
+function addConsecutiveAgentOverride() {
+    const agentId = document.getElementById('consecutiveAgentOverrideId').value.trim();
+    if (!agentId) {
+        showAlert('Please enter an Agent ID.', 'warning');
+        return;
+    }
+    
+    // Check if override already exists
+    if (consecutiveAgentOverrides.find(override => override.agent_id === agentId)) {
+        showAlert('Override for this agent already exists. Edit the existing one.', 'warning');
+        return;
+    }
+    
+    // Create default override
+    const newOverride = {
+        agent_id: agentId,
+        override_consecutive_work_limit: false,
+        override_consecutive_days_off: false,
+        max_consecutive_work_days_override: 5,
+        min_consecutive_days_off_override: 1,
+        effective_date: null,
+        expiry_date: null,
+        notes: ""
+    };
+    
+    consecutiveAgentOverrides.push(newOverride);
+    
+    // Clear input
+    document.getElementById('consecutiveAgentOverrideId').value = '';
+    
+    // Refresh display
+    displayConsecutiveAgentOverrides();
+    showAlert(`Consecutive days override added for ${agentId}`, 'success');
+}
+
+function removeConsecutiveAgentOverride(agentId) {
+    if (confirm(`Remove consecutive days override for ${agentId}?`)) {
+        consecutiveAgentOverrides = consecutiveAgentOverrides.filter(override => override.agent_id !== agentId);
+        displayConsecutiveAgentOverrides();
+        showAlert(`Consecutive days override removed for ${agentId}`, 'info');
+    }
+}
+
+function clearAllConsecutiveOverrides() {
+    if (confirm('Remove all consecutive days agent overrides?')) {
+        consecutiveAgentOverrides = [];
+        displayConsecutiveAgentOverrides();
+        showAlert('All consecutive days overrides cleared', 'info');
+    }
+}
+
+function updateConsecutiveAgentOverride(agentId, field, value) {
+    const override = consecutiveAgentOverrides.find(o => o.agent_id === agentId);
+    if (override) {
+        if (field === 'max_consecutive_work_days_override' || field === 'min_consecutive_days_off_override') {
+            override[field] = parseInt(value);
+        } else if (field === 'override_consecutive_work_limit' || field === 'override_consecutive_days_off') {
+            override[field] = value;
+        } else {
+            override[field] = value;
+        }
+    }
+}
+
+function displayConsecutiveAgentOverrides() {
+    const container = document.getElementById('consecutiveAgentOverridesList');
+    const noOverridesMessage = document.getElementById('noConsecutiveOverridesMessage');
+    
+    if (consecutiveAgentOverrides.length === 0) {
+        if (noOverridesMessage) noOverridesMessage.style.display = 'block';
+        container.innerHTML = '<div class="text-muted text-center py-3" id="noConsecutiveOverridesMessage"><i class="bi bi-info-circle me-2"></i>No consecutive days agent overrides configured</div>';
+        return;
+    }
+    
+    if (noOverridesMessage) noOverridesMessage.style.display = 'none';
+    
+    let html = '';
+    for (const override of consecutiveAgentOverrides) {
+        html += `
+            <div class="border rounded p-2 mb-2 bg-white">
+                <div class="row align-items-center">
+                    <div class="col-md-2">
+                        <strong>${override.agent_id}</strong>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small">Max Work Days:</label>
+                        <input type="number" class="form-control form-control-sm"
+                               value="${override.max_consecutive_work_days_override || 5}"
+                               min="1" max="14"
+                               onchange="updateConsecutiveAgentOverride('${override.agent_id}', 'max_consecutive_work_days_override', this.value)">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small">Min Days Off:</label>
+                        <input type="number" class="form-control form-control-sm"
+                               value="${override.min_consecutive_days_off_override || 1}"
+                               min="1" max="7"
+                               onchange="updateConsecutiveAgentOverride('${override.agent_id}', 'min_consecutive_days_off_override', this.value)">
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-check form-check-sm">
+                            <input class="form-check-input" type="checkbox"
+                                   ${override.override_consecutive_work_limit ? 'checked' : ''}
+                                   onchange="updateConsecutiveAgentOverride('${override.agent_id}', 'override_consecutive_work_limit', this.checked)">
+                            <label class="form-check-label small">Override Work Limit</label>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-check form-check-sm">
+                            <input class="form-check-input" type="checkbox"
+                                   ${override.override_consecutive_days_off ? 'checked' : ''}
+                                   onchange="updateConsecutiveAgentOverride('${override.agent_id}', 'override_consecutive_days_off', this.checked)">
+                            <label class="form-check-label small">Override Days Off</label>
+                        </div>
+                    </div>
+                    <div class="col-md-1">
+                        <button class="btn btn-outline-danger btn-sm" onclick="removeConsecutiveAgentOverride('${override.agent_id}')">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+    
+    container.innerHTML = html;
+}
+
+function loadConsecutiveAgentOverrides(overrides) {
+    consecutiveAgentOverrides = Array.isArray(overrides) ? overrides : [];
+    displayConsecutiveAgentOverrides();
+}
+
+function getConsecutiveAgentOverrides() {
+    return consecutiveAgentOverrides;
+}
+
+function toggleConsecutiveConstraintRelaxationSettings() {
+    const enabled = document.getElementById('enableConsecutiveConstraintRelaxation').checked;
+    const settings = document.getElementById('consecutiveConstraintRelaxationSettings');
+    settings.style.display = enabled ? 'block' : 'none';
+}
+
+// Event listeners for enhanced weekend features
+document.addEventListener('DOMContentLoaded', function() {
+    // Toggle constraint relaxation settings when checkbox changes
+    document.getElementById('enableConstraintRelaxation').addEventListener('change', toggleConstraintRelaxationSettings);
+    document.getElementById('enableConsecutiveConstraintRelaxation').addEventListener('change', toggleConsecutiveConstraintRelaxationSettings);
+    
+    // Initialize display
+    displayAgentOverrides();
+    displayConsecutiveAgentOverrides();
+    toggleConstraintRelaxationSettings();
+    toggleConsecutiveConstraintRelaxationSettings();
+});
+</script>
+{% endblock %}

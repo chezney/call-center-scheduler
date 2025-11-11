@@ -1,0 +1,43 @@
+{
+    "constants": {
+        "shift_length": 540,
+        "max_shifts_per_day": 1,
+        "min_staff_per_shift": 1,
+        "operational_start_time_minutes": 0,
+        "operational_end_time_minutes": 1439,
+        "min_staff_per_interval": 0,
+        "start_of_week": "Monday"
+    },
+    "pattern_distribution": {
+        "use_dynamic_weights": false,
+        "default_pattern_weights": {
+            "morning": 0.3,
+            "afternoon": 0.4,
+            "night": 0.3
+        }
+    },
+    "demand_analysis": {
+        "forecast_horizon_days": 7,
+        "demand_smoothing_factor": 0.5
+    },
+    "shift_scoring": {
+        "preference_score_weight": 0.5,
+        "cost_score_weight": 0.5
+    },
+    "optimization": {
+        "iterations": 100,
+        "solver_timeout_seconds": 300,
+        "objective_function": "minimize_understaffing",
+        "overstaffing_penalty": 0.1
+    },
+    "fte": {
+        "total_fte": 75
+    },
+    "team": {
+        "team_size": 12,
+        "enable_team_constraints": false
+    },
+    "additional_parameters": {
+        "notes": "Configuration for the real-world test scenario."
+    }
+}

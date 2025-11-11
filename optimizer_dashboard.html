@@ -1,0 +1,3173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Schedule Optimizer Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            padding: 20px;
+            background-color: #f8f9fa;
+        }
+        .card {
+            margin-bottom: 20px;
+            box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.075);
+        }
+        .metrics-card {
+            height: 150px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            text-align: center;
+            border-radius: 10px;
+            transition: transform 0.2s;
+        }
+        .metrics-card:hover {
+            transform: scale(1.02);
+        }
+        .metrics-card .value {
+            font-size: 2.5rem;
+            font-weight: bold;
+        }
+        .metrics-card .label {
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+        .good {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        .warning {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+        .problem {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        .accordion-button:not(.collapsed) {
+            background-color: #e7f1ff;
+        }
+        #visualization-container img {
+            max-width: 100%;
+            border-radius: 5px;
+            box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.15);
+        }
+        .pattern-bar {
+            height: 25px;
+            margin-bottom: 5px;
+            background-color: #6c757d;
+            border-radius: 4px;
+        }
+        .nav-tabs .nav-link.active {
+            font-weight: bold;
+            background-color: #e7f1ff;
+        }
+        .config-tab-content {
+            padding: 20px;
+            border: 1px solid #dee2e6;
+            border-top: none;
+            border-radius: 0 0 0.25rem 0.25rem;
+        }
+        .advisor-row {
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .advisor-row:last-child {
+            border-bottom: none;
+        }
+        .advisor-label {
+            font-weight: bold;
+        }
+        .advisor-current {
+            color: #6c757d;
+        }
+        .advisor-suggested {
+            color: #007bff;
+            font-weight: bold;
+        }
+        #advisor-results {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row mb-4">
+            <div class="col">
+                <h1 class="display-5 mb-0">Staff Schedule Optimizer Dashboard</h1>
+                <p class="text-muted">Interactive optimization and analysis tool</p>
+            </div>
+        </div>
+        
+        <!-- Data Loading Section -->
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Load Schedule Data</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="mb-3">
+                            <label for="scheduleFile" class="form-label">Schedule File:</label>
+                            <select id="scheduleFile" class="form-select">
+                                <option value="">Select a file...</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="mb-3">
+                            <label for="gapFile" class="form-label">Gap Analysis File:</label>
+                            <select id="gapFile" class="form-select">
+                                <option value="">Select a file...</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="mb-3">
+                            <label for="forecastFile" class="form-label">Forecast File:</label>
+                            <select id="forecastFile" class="form-select">
+                                <option value="idp_forecast.csv" selected>idp_forecast.csv</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="d-flex justify-content-end">
+                    <button id="loadDataBtn" class="btn btn-primary">Load Data</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Metrics Section -->
+        <div class="card mb-4">
+            <div class="card-header bg-secondary text-white">
+                <h5 class="mb-0">Schedule Metrics</h5>
+            </div>
+            <div class="card-body">
+                <div class="row" id="metricsContainer">
+                    <div class="col-md-3">
+                        <div class="card metrics-card">
+                            <div class="value" id="coverageRatio">--</div>
+                            <div class="label">Coverage Ratio</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card metrics-card">
+                            <div class="value" id="understaffedCount">--</div>
+                            <div class="label">Understaffed Intervals</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card metrics-card">
+                            <div class="value" id="balancedCount">--</div>
+                            <div class="label">Balanced Intervals</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card metrics-card">
+                            <div class="value" id="overstaffedCount">--</div>
+                            <div class="label">Overstaffed Intervals</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row mt-4">
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header bg-danger text-white">
+                                <h6 class="mb-0">Worst Understaffing</h6>
+                            </div>
+                            <div class="card-body">
+                                <ul class="list-group" id="worstUnderstaffed">
+                                    <li class="list-group-item text-muted">No data available</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header bg-warning text-dark">
+                                <h6 class="mb-0">Worst Overstaffing</h6>
+                            </div>
+                            <div class="card-body">
+                                <ul class="list-group" id="worstOverstaffed">
+                                    <li class="list-group-item text-muted">No data available</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row mt-4">
+                    <div class="col-md-12">
+                        <div class="card">
+                            <div class="card-header bg-info text-white">
+                                <h6 class="mb-0">Pattern Distribution</h6>
+                            </div>
+                            <div class="card-body">
+                                <div id="patternDistribution" class="d-flex flex-column">
+                                    <div class="d-flex mb-2">
+                                        <div class="flex-grow-1">
+                                            <strong>Pattern 0 (Off Sat-Sun):</strong> <span id="pattern0">--</span>
+                                        </div>
+                                        <div class="flex-grow-1">
+                                            <strong>Pattern 1 (Off Sun-Mon):</strong> <span id="pattern1">--</span>
+                                        </div>
+                                    </div>
+                                    <div class="d-flex mb-2">
+                                        <div class="flex-grow-1">
+                                            <strong>Pattern 2 (Off Mon-Tue):</strong> <span id="pattern2">--</span>
+                                        </div>
+                                        <div class="flex-grow-1">
+                                            <strong>Pattern 3 (Off Tue-Wed):</strong> <span id="pattern3">--</span>
+                                        </div>
+                                    </div>
+                                    <div class="d-flex mb-2">
+                                        <div class="flex-grow-1">
+                                            <strong>Pattern 4 (Off Wed-Thu):</strong> <span id="pattern4">--</span>
+                                        </div>
+                                        <div class="flex-grow-1">
+                                            <strong>Pattern 5 (Off Thu-Fri):</strong> <span id="pattern5">--</span>
+                                        </div>
+                                    </div>
+                                    <div class="d-flex">
+                                        <div class="flex-grow-1">
+                                            <strong>Pattern 6 (Off Fri-Sat):</strong> <span id="pattern6">--</span>
+                                        </div>
+                                        <div class="flex-grow-1">
+                                        </div>
+                                    </div>
+                                    <div id="patternVisualization" class="mt-3">
+                                        <!-- Pattern bars will be generated here -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Visualization Section -->
+        <div class="card mb-4">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">Staffing Visualization</h5>
+            </div>
+            <div class="card-body">
+                <div id="visualization-container" class="text-center">
+                    <p class="text-muted">Load schedule data to view staffing visualization</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Direct Scheduling from IDP Section -->
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Create Schedule from IDP Forecast</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="idpForecastFile" class="form-label">IDP Forecast File:</label>
+                            <select id="idpForecastFile" class="form-select">
+                                <option value="idp_forecast_with_day.csv" selected>idp_forecast_with_day.csv</option>
+                                <option value="idp_forecast.csv">idp_forecast.csv</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-6 d-flex align-items-end">
+                        <div class="mb-3 w-100">
+                            <button id="createFromIdpBtn" class="btn btn-success w-100">Create Schedule Directly from IDP</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle"></i> This feature allows you to create a new schedule directly from an IDP forecast file,
+                    without needing to run the external perfect_scheduling.py script. The system will automatically
+                    process the forecast, optimize the schedule, and generate all required files.
+                </div>
+            </div>
+        </div>
+        
+        <!-- Schedule Advisor Section -->
+        <div class="card mb-4">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0">Schedule Advisor Recommendations</h5>
+            </div>
+            <div class="card-body">
+                <p class="mb-3">
+                    The Schedule Advisor analyzes your current schedule and suggests optimization parameters to improve coverage and efficiency.
+                </p>
+                <div id="advisor-container">
+                    <div id="advisor-placeholder" class="text-center text-muted">
+                        <p>Click "Run Schedule Advisor" below to get optimization recommendations.</p>
+                    </div>
+                    <div id="advisor-results" class="d-none">
+                        <!-- Advisor recommendations will be shown here -->
+                    </div>
+                </div>
+                <div class="d-flex justify-content-end mt-3">
+                    <button id="runAdvisorBtn" class="btn btn-info">Run Schedule Advisor</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Configuration and Optimization Section -->
+        <div class="card mb-4">
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0">Configuration & Optimization</h5>
+            </div>
+            <div class="card-body">
+                <!-- Configuration Profiles -->
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label for="configProfile" class="form-label">Load Configuration Profile:</label>
+                        <div class="input-group">
+                            <select id="configProfile" class="form-select">
+                                <option value="">Select a profile...</option>
+                            </select>
+                            <button id="loadConfigBtn" class="btn btn-primary">Load</button>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="saveProfileName" class="form-label">Save Current Configuration:</label>
+                        <div class="input-group">
+                            <input type="text" class="form-control" id="saveProfileName" placeholder="Profile name...">
+                            <button id="saveConfigBtn" class="btn btn-success">Save</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Configuration Tabs -->
+                <ul class="nav nav-tabs" id="configTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="general-tab" data-bs-toggle="tab" data-bs-target="#general-config" type="button" role="tab" aria-controls="general-config" aria-selected="true">General Settings</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="team-tab" data-bs-toggle="tab" data-bs-target="#team-config" type="button" role="tab" aria-controls="team-config" aria-selected="false">Team Settings</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="day-off-tab" data-bs-toggle="tab" data-bs-target="#day-off-config" type="button" role="tab" aria-controls="day-off-config" aria-selected="false">Day-Off Patterns</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="optimization-tab" data-bs-toggle="tab" data-bs-target="#optimization-config" type="button" role="tab" aria-controls="optimization-config" aria-selected="false">Optimization</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="hoop-tab" data-bs-toggle="tab" data-bs-target="#hoop-config" type="button" role="tab" aria-controls="hoop-config" aria-selected="false">Hours of Operation</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="simulation-tab" data-bs-toggle="tab" data-bs-target="#simulation-config" type="button" role="tab" aria-controls="simulation-config" aria-selected="false">Hyperparameter Simulation</button>
+                    </li>
+                </ul>
+                
+                <div class="tab-content" id="configTabsContent">
+                    <!-- General Settings Tab -->
+                    <div class="tab-pane fade show active config-tab-content" id="general-config" role="tabpanel" aria-labelledby="general-tab">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="shiftLength" class="form-label">Shift Length (hours):</label>
+                                    <input type="number" class="form-control" id="shiftLength" min="4" max="12" step="0.5" value="8.5">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="intervalsPerDay" class="form-label">Intervals Per Day:</label>
+                                    <input type="number" class="form-control" id="intervalsPerDay" min="24" max="96" step="1" value="48">
+                                    <div class="form-text">Number of 30-minute intervals in 24 hours (usually 48)</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="dynamicWeights" class="form-label">Use Dynamic Pattern Weights:</label>
+                                    <select id="dynamicWeights" class="form-select">
+                                        <option value="true" selected>Yes</option>
+                                        <option value="false">No</option>
+                                    </select>
+                                    <div class="form-text">When enabled, pattern weights are calculated based on demand</div>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="highDemandThreshold" class="form-label">High Demand Threshold (percentile):</label>
+                                    <input type="number" class="form-control" id="highDemandThreshold" min="50" max="99" value="75">
+                                    <div class="form-text">Percentile above which demand is considered high</div>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="lowDemandThreshold" class="form-label">Low Demand Threshold (percentile):</label>
+                                    <input type="number" class="form-control" id="lowDemandThreshold" min="1" max="50" value="25">
+                                    <div class="form-text">Percentile below which demand is considered low</div>
+                                </div>
+                            </div>
+                        </div>
+                        <button id="updateGeneralSettingsBtn" class="btn btn-outline-info">Apply General Settings</button>
+                    </div>
+                    
+                    <!-- Team Settings Tab -->
+                    <div class="tab-pane fade config-tab-content" id="team-config" role="tabpanel" aria-labelledby="team-tab">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="teamSize" class="form-label">Team Size:</label>
+                                    <input type="number" class="form-control" id="teamSize" min="1" max="50" value="12">
+                                    <div class="form-text">Number of agents per team</div>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="enforceTeamStartTimes" class="form-label">Enforce Team Start Times:</label>
+                                    <select id="enforceTeamStartTimes" class="form-select">
+                                        <option value="true" selected>Yes</option>
+                                        <option value="false">No</option>
+                                    </select>
+                                    <div class="form-text">When enabled, all agents in a team will have the same start time</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="allowPartialTeams" class="form-label">Allow Partial Teams:</label>
+                                    <select id="allowPartialTeams" class="form-select">
+                                        <option value="true" selected>Yes</option>
+                                        <option value="false">No</option>
+                                    </select>
+                                    <div class="form-text">Allow teams with fewer agents than team size</div>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="teamStartTimeStrategy" class="form-label">Team Start Time Strategy:</label>
+                                    <select id="teamStartTimeStrategy" class="form-select">
+                                        <option value="weighted_distribution" selected>Weighted Distribution</option>
+                                        <option value="even_distribution">Even Distribution</option>
+                                        <option value="demand_based">Demand-Based</option>
+                                    </select>
+                                    <div class="form-text">Strategy for assigning start times to teams</div>
+                                </div>
+                            </div>
+                        </div>
+                        <button id="updateTeamSettingsBtn" class="btn btn-outline-info">Apply Team Settings</button>
+                    </div>
+                    
+                    <!-- Day-Off Pattern Settings Tab -->
+                    <div class="tab-pane fade config-tab-content" id="day-off-config" role="tabpanel" aria-labelledby="day-off-tab">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="allowSplitDayOffs" class="form-label">Allow Split Day-Offs:</label>
+                                    <select id="allowSplitDayOffs" class="form-select">
+                                        <option value="true">Yes</option>
+                                        <option value="false" selected>No</option>
+                                    </select>
+                                    <div class="form-text">When enabled, some agents can have non-consecutive days off</div>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="allowOneWeekendDay" class="form-label">Allow One Weekend Day Off:</label>
+                                    <select id="allowOneWeekendDay" class="form-select">
+                                        <option value="true">Yes</option>
+                                        <option value="false" selected>No</option>
+                                    </select>
+                                    <div class="form-text">When enabled, some agents can work only one weekend day (Sat or Sun)</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="splitPercentage" class="form-label">Split Day-Offs Percentage:</label>
+                                    <input type="range" class="form-range" id="splitPercentage" min="0" max="100" step="5" value="30">
+                                    <div class="d-flex justify-content-between">
+                                        <span>0%</span>
+                                        <span id="splitPercentageDisplay">30%</span>
+                                        <span>100%</span>
+                                    </div>
+                                    <div class="form-text">Percentage of agents that will have split (non-consecutive) days off</div>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="oneWeekendDayPercentage" class="form-label">One Weekend Day Percentage:</label>
+                                    <input type="range" class="form-range" id="oneWeekendDayPercentage" min="0" max="100" step="5" value="40">
+                                    <div class="d-flex justify-content-between">
+                                        <span>0%</span>
+                                        <span id="oneWeekendDayPercentageDisplay">40%</span>
+                                        <span>100%</span>
+                                    </div>
+                                    <div class="form-text">Percentage of agents that will have one weekend day off</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-12">
+                                <div class="card mb-3">
+                                    <div class="card-header bg-light">Pattern Types Explanation</div>
+                                    <div class="card-body">
+                                        <p><strong>Consecutive Day-Offs:</strong> Agents get two consecutive days off (e.g., Saturday-Sunday)</p>
+                                        <p><strong>Split Day-Offs:</strong> Agents get two non-consecutive days off (e.g., Monday and Thursday)</p>
+                                        <p>Using a mix of both pattern types can improve coverage for days that are typically difficult to staff.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <button id="updateDayOffSettingsBtn" class="btn btn-outline-info">Apply Day-Off Pattern Settings</button>
+                    </div>
+                    
+                    <!-- Optimization Settings Tab -->
+                    <div class="tab-pane fade config-tab-content" id="optimization-config" role="tabpanel" aria-labelledby="optimization-tab">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="iterations" class="form-label">Optimization Iterations:</label>
+                                    <input type="number" class="form-control" id="iterations" min="10" max="200" value="60">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="phase1Ratio" class="form-label">Phase 1 Ratio:</label>
+                                    <input type="number" class="form-control" id="phase1Ratio" min="0.1" max="0.9" step="0.1" value="0.5">
+                                    <div class="form-text">Portion of iterations dedicated to minimum coverage (0.1-0.9)</div>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="maxMovesPerIteration" class="form-label">Max Moves Per Iteration:</label>
+                                    <input type="number" class="form-control" id="maxMovesPerIteration" min="1" max="20" value="3">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="highDemandWeight" class="form-label">High Demand Period Weight:</label>
+                                    <input type="number" class="form-control" id="highDemandWeight" min="0.1" max="3.0" step="0.1" value="0.5">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="lowDemandWeight" class="form-label">Low Demand Period Weight:</label>
+                                    <input type="number" class="form-control" id="lowDemandWeight" min="0.1" max="3.0" step="0.1" value="2.0">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="overnightWeight" class="form-label">Overnight Period Weight:</label>
+                                    <input type="number" class="form-control" id="overnightWeight" min="0.1" max="3.0" step="0.1" value="2.5">
+                                </div>
+                            </div>
+                        </div>
+                        <hr> <!-- Add a horizontal rule for separation -->
+                        <h6 class="mt-3 mb-3">Shift Scoring Configuration</h6>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="peakCoverageMaxBoost" class="form-label">Peak Coverage Max Boost:</label>
+                                    <input type="number" class="form-control" id="peakCoverageMaxBoost" step="0.1" value="2.0">
+                                    <div class="form-text">Maximum boost for covering peak demand.</div>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="overnightAdjustment" class="form-label">Overnight Adjustment:</label>
+                                    <input type="number" class="form-control" id="overnightAdjustment" step="0.1" value="0.5">
+                                    <div class="form-text">Adjustment factor for overnight shifts.</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="businessHoursBoost" class="form-label">Business Hours Boost:</label>
+                                    <input type="number" class="form-control" id="businessHoursBoost" step="0.1" value="1.3">
+                                    <div class="form-text">Boost factor for shifts during business hours.</div>
+                                </div>
+                            </div>
+                        </div>
+                        <button id="updateOptimizationSettingsBtn" class="btn btn-outline-info">Apply Optimization Settings</button>
+                    </div>
+                    
+                    <!-- Hours of Operation Settings Tab -->
+                    <div class="tab-pane fade config-tab-content" id="hoop-config" role="tabpanel" aria-labelledby="hoop-tab">
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" role="switch" id="hoop-24-7-toggle">
+                                    <label class="form-check-label" for="hoop-24-7-toggle">Enable 24/7 Operations</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="daily-hoop-settings">
+                            <!-- Monday -->
+                            <div class="row mb-2 align-items-center">
+                                <div class="col-md-1"><label class="form-label">Monday:</label></div>
+                                <div class="col-md-3">
+                                    <label for="hoop-monday-start" class="form-label small mb-0">Start:</label>
+                                    <input type="time" class="form-control form-control-sm" id="hoop-monday-start" name="hoop-monday-start">
+                                </div>
+                                <div class="col-md-3">
+                                    <label for="hoop-monday-end" class="form-label small mb-0">End:</label>
+                                    <input type="time" class="form-control form-control-sm" id="hoop-monday-end" name="hoop-monday-end">
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="form-check mt-3">
+                                        <input class="form-check-input" type="checkbox" id="hoop-monday-operational" name="hoop-monday-operational">
+                                        <label class="form-check-label" for="hoop-monday-operational">Operational</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Tuesday -->
+                            <div class="row mb-2 align-items-center">
+                                <div class="col-md-1"><label class="form-label">Tuesday:</label></div>
+                                <div class="col-md-3">
+                                    <label for="hoop-tuesday-start" class="form-label small mb-0">Start:</label>
+                                    <input type="time" class="form-control form-control-sm" id="hoop-tuesday-start" name="hoop-tuesday-start">
+                                </div>
+                                <div class="col-md-3">
+                                    <label for="hoop-tuesday-end" class="form-label small mb-0">End:</label>
+                                    <input type="time" class="form-control form-control-sm" id="hoop-tuesday-end" name="hoop-tuesday-end">
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="form-check mt-3">
+                                        <input class="form-check-input" type="checkbox" id="hoop-tuesday-operational" name="hoop-tuesday-operational">
+                                        <label class="form-check-label" for="hoop-tuesday-operational">Operational</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Wednesday -->
+                            <div class="row mb-2 align-items-center">
+                                <div class="col-md-1"><label class="form-label">Wednesday:</label></div>
+                                <div class="col-md-3">
+                                    <label for="hoop-wednesday-start" class="form-label small mb-0">Start:</label>
+                                    <input type="time" class="form-control form-control-sm" id="hoop-wednesday-start" name="hoop-wednesday-start">
+                                </div>
+                                <div class="col-md-3">
+                                    <label for="hoop-wednesday-end" class="form-label small mb-0">End:</label>
+                                    <input type="time" class="form-control form-control-sm" id="hoop-wednesday-end" name="hoop-wednesday-end">
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="form-check mt-3">
+                                        <input class="form-check-input" type="checkbox" id="hoop-wednesday-operational" name="hoop-wednesday-operational">
+                                        <label class="form-check-label" for="hoop-wednesday-operational">Operational</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Thursday -->
+                            <div class="row mb-2 align-items-center">
+                                <div class="col-md-1"><label class="form-label">Thursday:</label></div>
+                                <div class="col-md-3">
+                                    <label for="hoop-thursday-start" class="form-label small mb-0">Start:</label>
+                                    <input type="time" class="form-control form-control-sm" id="hoop-thursday-start" name="hoop-thursday-start">
+                                </div>
+                                <div class="col-md-3">
+                                    <label for="hoop-thursday-end" class="form-label small mb-0">End:</label>
+                                    <input type="time" class="form-control form-control-sm" id="hoop-thursday-end" name="hoop-thursday-end">
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="form-check mt-3">
+                                        <input class="form-check-input" type="checkbox" id="hoop-thursday-operational" name="hoop-thursday-operational">
+                                        <label class="form-check-label" for="hoop-thursday-operational">Operational</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Friday -->
+                            <div class="row mb-2 align-items-center">
+                                <div class="col-md-1"><label class="form-label">Friday:</label></div>
+                                <div class="col-md-3">
+                                    <label for="hoop-friday-start" class="form-label small mb-0">Start:</label>
+                                    <input type="time" class="form-control form-control-sm" id="hoop-friday-start" name="hoop-friday-start">
+                                </div>
+                                <div class="col-md-3">
+                                    <label for="hoop-friday-end" class="form-label small mb-0">End:</label>
+                                    <input type="time" class="form-control form-control-sm" id="hoop-friday-end" name="hoop-friday-end">
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="form-check mt-3">
+                                        <input class="form-check-input" type="checkbox" id="hoop-friday-operational" name="hoop-friday-operational">
+                                        <label class="form-check-label" for="hoop-friday-operational">Operational</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Saturday -->
+                            <div class="row mb-2 align-items-center">
+                                <div class="col-md-1"><label class="form-label">Saturday:</label></div>
+                                <div class="col-md-3">
+                                    <label for="hoop-saturday-start" class="form-label small mb-0">Start:</label>
+                                    <input type="time" class="form-control form-control-sm" id="hoop-saturday-start" name="hoop-saturday-start">
+                                </div>
+                                <div class="col-md-3">
+                                    <label for="hoop-saturday-end" class="form-label small mb-0">End:</label>
+                                    <input type="time" class="form-control form-control-sm" id="hoop-saturday-end" name="hoop-saturday-end">
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="form-check mt-3">
+                                        <input class="form-check-input" type="checkbox" id="hoop-saturday-operational" name="hoop-saturday-operational">
+                                        <label class="form-check-label" for="hoop-saturday-operational">Operational</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Sunday -->
+                            <div class="row mb-2 align-items-center">
+                                <div class="col-md-1"><label class="form-label">Sunday:</label></div>
+                                <div class="col-md-3">
+                                    <label for="hoop-sunday-start" class="form-label small mb-0">Start:</label>
+                                    <input type="time" class="form-control form-control-sm" id="hoop-sunday-start" name="hoop-sunday-start">
+                                </div>
+                                <div class="col-md-3">
+                                    <label for="hoop-sunday-end" class="form-label small mb-0">End:</label>
+                                    <input type="time" class="form-control form-control-sm" id="hoop-sunday-end" name="hoop-sunday-end">
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="form-check mt-3">
+                                        <input class="form-check-input" type="checkbox" id="hoop-sunday-operational" name="hoop-sunday-operational">
+                                        <label class="form-check-label" for="hoop-sunday-operational">Operational</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Add a save button or other controls here if needed in the future -->
+                        <div class="mt-4 d-flex justify-content-end">
+                            <button id="save-hoop-settings" class="btn btn-primary">Save HOOP Settings</button>
+                        </div>
+                    </div>
+
+                    <!-- Simulation Settings Tab -->
+                    <div class="tab-pane fade config-tab-content" id="simulation-config" role="tabpanel" aria-labelledby="simulation-tab">
+                        <button id="loadBaselineSimParamsBtn" class="btn btn-outline-secondary btn-sm mb-3">Use Current Settings as Simulation Baseline</button>
+                        <h6 class="mt-3 mb-3">Define Parameter Ranges for Simulation</h6>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="searchStrategySelect" class="form-label">Search Strategy:</label>
+                                <select class="form-select" id="searchStrategySelect">
+                                    <option value="manual" selected>Manual / Single Run</option>
+                                    <option value="grid">Grid Search</option>
+                                    <option value="random">Random Search</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6" id="numCombinationsContainer" style="display: none;">
+                                <label for="numCombinationsInput" class="form-label">Number of Combinations:</label>
+                                <input type="number" class="form-control" id="numCombinationsInput" value="10" min="1">
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="simHighDemandWeight" class="form-label">High Demand Period Weight (comma-separated values):</label>
+                                    <input type="text" class="form-control" id="simHighDemandWeight" placeholder="e.g., 0.3, 0.5, 0.7">
+                                    <div class="form-text">Define multiple values to test for high demand period weight.</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="simOvernightWeight" class="form-label">Overnight Period Weight (comma-separated values):</label>
+                                    <input type="text" class="form-control" id="simOvernightWeight" placeholder="e.g., 2.5, 3.0, 3.5">
+                                    <div class="form-text">Define multiple values to test for overnight period weight.</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="simLowDemandWeight" class="form-label">Low Demand Period Weight (comma-separated values):</label>
+                                    <input type="text" class="form-control" id="simLowDemandWeight" placeholder="e.g., 1.5, 2.0, 2.5">
+                                    <div class="form-text">Define multiple values to test for low demand period weight.</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="simBusinessHoursBoost" class="form-label">Business Hours Boost (comma-separated values):</label>
+                                    <input type="text" class="form-control" id="simBusinessHoursBoost" placeholder="e.g., 1.1, 1.2, 1.3">
+                                    <div class="form-text">Define multiple values to test for business hours boost.</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="simAllowSplitDayOffs" class="form-label">Allow Split Day Offs (true/false, comma-separated):</label>
+                                    <input type="text" class="form-control" id="simAllowSplitDayOffs" placeholder="e.g., true,false or true">
+                                    <div class="form-text">Test different boolean values for allowing split day offs.</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="simAllowOneWeekendDay" class="form-label">Allow One Weekend Day Off (true/false, comma-separated):</label>
+                                    <input type="text" class="form-control" id="simAllowOneWeekendDay" placeholder="e.g., true,false or false">
+                                    <div class="form-text">Test different boolean values for allowing one weekend day off.</div>
+                                </div>
+                            </div>
+                        </div>
+<div class="row">
+                           <div class="col-md-6">
+                               <div class="mb-3">
+                                   <label for="simSplitDayOffsPercentage" class="form-label">Split Day Offs Percentage (0-100, if allowed):</label>
+                                   <input type="text" class="form-control" id="simSplitDayOffsPercentage" placeholder="e.g., 20, 30, 40">
+                                   <div class="form-text">Only active if 'Allow Split Day Offs' includes 'true'.</div>
+                               </div>
+                           </div>
+                           <div class="col-md-6">
+                               <div class="mb-3">
+                                   <label for="simOneWeekendDayPercentage" class="form-label">One Weekend Day Percentage (0-100, if allowed):</label>
+                                   <input type="text" class="form-control" id="simOneWeekendDayPercentage" placeholder="e.g., 30, 40, 50">
+                                   <div class="form-text">Only active if 'Allow One Weekend Day Off' includes 'true'.</div>
+                               </div>
+                           </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="optimizationIterationsOptions" class="form-label">Optimization Iterations (comma-sep. for multiple, e.g., 50, 80):</label>
+                                    <input type="text" class="form-control" id="optimizationIterationsOptions" placeholder="e.g., 50, 80, 100">
+                                    <div class="form-text">Define multiple values to test for optimization iterations.</div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Add more parameter inputs here as needed -->
+                        <div class="d-flex justify-content-end mt-3">
+                            <button id="startSimulationBtn" class="btn btn-success">Start Simulation Run</button>
+                        </div>
+                        <div id="simulationStatus" class="mt-3">
+                            <!-- Simulation status messages will appear here -->
+                        </div>
+
+                        <!-- Simulation Runs List -->
+                        <div class="mt-4">
+                            <h3 class="mb-3">Simulation Runs</h3>
+                            <button id="refreshSimulationsBtn" class="btn btn-info btn-sm mb-3 me-2">Refresh List</button>
+                            <button id="stopAllSimulationsBtn" class="btn btn-danger btn-sm mb-3">Stop All Simulations</button>
+                            
+                            <!-- Filter Inputs -->
+                            <div class="row mb-3 gx-2">
+                                <div class="col-md-3">
+                                    <input type="text" id="filterSimId" class="form-control form-control-sm" placeholder="Filter by ID...">
+                                </div>
+                                <div class="col-md-3">
+                                    <select id="filterSimStatus" class="form-select form-select-sm">
+                                        <option value="">Filter by Status...</option>
+                                        <option value="pending">Pending</option>
+                                        <option value="running">Running</option>
+                                        <option value="completed">Completed</option>
+                                        <option value="error">Error</option>
+                                        <option value="cancelled">Cancelled</option>
+                                        <option value="stopping_requested">Stopping Requested</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-2">
+                                    <input type="number" id="filterMinScore" class="form-control form-control-sm" placeholder="Min Score...">
+                                </div>
+                                <div class="col-md-2">
+                                    <input type="number" id="filterMaxScore" class="form-control form-control-sm" placeholder="Max Score...">
+                                </div>
+                                <div class="col-md-2 d-flex">
+                                    <button id="applySimFiltersBtn" class="btn btn-primary btn-sm flex-grow-1 me-1">Apply</button>
+                                    <button id="clearSimFiltersBtn" class="btn btn-outline-secondary btn-sm flex-grow-1">Clear</button>
+                                </div>
+                            </div>
+
+                            <div id="simulationsListContainer">
+                                <!-- Simulation list will be rendered here -->
+                                <p class="text-muted">Click "Refresh List" to load simulations.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-end mt-4">
+                    <button id="runOptimizationBtn" class="btn btn-primary">Run Optimization with Current Configuration</button>
+                </div>
+            </div>
+        </div>
+    </div>
+<!-- Simulation Results Modal -->
+    <div id="simulationResultsModal" class="modal fade" tabindex="-1" aria-labelledby="simulationResultsModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="simulationResultsModalLabel">Simulation Results</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body" id="simulationResultsContent">
+                    <!-- Results will be displayed here -->
+                    <p>Loading results...</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Bootstrap Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log("Dashboard initialized");
+
+            let activePolls = {}; // For managing active polling intervals
+            
+            // File select population
+            const scheduleFileSelect = document.getElementById('scheduleFile');
+            const gapFileSelect = document.getElementById('gapFile');
+            
+            // Populate schedule file select
+            fetch('/api/get_files?pattern=agent_schedules_perfect_*.csv')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.files && data.files.length > 0) {
+                        scheduleFileSelect.innerHTML = '<option value="">Select a file...</option>';
+                        data.files.forEach(file => {
+                            const option = document.createElement('option');
+                            option.value = file;
+                            option.textContent = file;
+                            scheduleFileSelect.appendChild(option);
+                        });
+                        
+                        // Select the most recent file by default
+                        if (data.files.length > 0) {
+                            scheduleFileSelect.value = data.files[0];
+                        }
+                    }
+                })
+                .catch(error => console.error('Error fetching schedule files:', error));
+            
+            // Find all staffing_gap_analysis_perfect_*.csv files
+            fetch('/api/get_files?pattern=staffing_gap_analysis_perfect_*.csv')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.files && data.files.length > 0) {
+                        gapFileSelect.innerHTML = '<option value="">Select a file...</option>';
+                        data.files.forEach(file => {
+                            const option = document.createElement('option');
+                            option.value = file;
+                            option.textContent = file;
+                            gapFileSelect.appendChild(option);
+                        });
+                        
+                        // Select the most recent file by default
+                        if (data.files.length > 0) {
+                            gapFileSelect.value = data.files[0];
+                        }
+                    }
+                })
+                .catch(error => console.error('Error fetching gap files:', error));
+            
+            // Load config profiles
+            fetch('/api/get_config_profiles')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success' && data.profiles && data.profiles.length > 0) {
+                        const profileSelect = document.getElementById('configProfile');
+                        profileSelect.innerHTML = '<option value="">Select a profile...</option>';
+                        data.profiles.forEach(profile => {
+                            const option = document.createElement('option');
+                            option.value = profile;
+                            option.textContent = profile;
+                            profileSelect.appendChild(option);
+                        });
+                    }
+                })
+                .catch(error => console.error('Error fetching config profiles:', error));
+            
+            // Load Data Button Click
+            document.getElementById('loadDataBtn').addEventListener('click', function() {
+                const scheduleFile = scheduleFileSelect.value;
+                const gapFile = gapFileSelect.value;
+                const forecastFile = document.getElementById('forecastFile').value;
+                
+                if (!scheduleFile || !gapFile) {
+                    alert('Please select both schedule and gap analysis files.');
+                    return;
+                }
+                
+                fetch('/api/load_data', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        schedule_file: scheduleFile,
+                        gap_file: gapFile,
+                        forecast_file: forecastFile
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        updateMetrics(data.metrics);
+                        updateVisualization(data.plotly_fig_path);
+                        
+                        // Update settings UI with config values
+                        if (data.config) {
+                            updateConfigUI(data.config);
+                        }
+                    } else {
+                        alert('Error loading data: ' + data.message);
+                    }
+                })
+                .catch(error => console.error('Error loading data:', error));
+            });
+            
+            // Create from IDP Button Click
+            document.getElementById('createFromIdpBtn').addEventListener('click', function() {
+                const idpFile = document.getElementById('idpForecastFile').value;
+                
+                if (!idpFile) {
+                    alert('Please select an IDP forecast file.');
+                    return;
+                }
+                
+                // Display loading state
+                const button = this;
+                const originalText = button.textContent;
+                button.disabled = true;
+                button.textContent = "Creating Schedule... Please Wait";
+                
+                fetch('/api/optimize_from_idp', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        idp_file: idpFile
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    // Reset button
+                    button.disabled = false;
+                    button.textContent = originalText;
+                    
+                    if (data.status === 'success') {
+                        // Update dropdowns with new files
+                        if (data.schedule_file) {
+                            const option = document.createElement('option');
+                            option.value = data.schedule_file;
+                            option.textContent = data.schedule_file;
+                            scheduleFileSelect.insertBefore(option, scheduleFileSelect.firstChild);
+                            scheduleFileSelect.value = data.schedule_file;
+                        }
+                        
+                        if (data.gap_file) {
+                            const option = document.createElement('option');
+                            option.value = data.gap_file;
+                            option.textContent = data.gap_file;
+                            gapFileSelect.insertBefore(option, gapFileSelect.firstChild);
+                            gapFileSelect.value = data.gap_file;
+                        }
+                        
+                        // Simply alert the user and then directly load the data
+                        alert('Schedule created successfully from IDP forecast!');
+                        
+                        // Directly load the data that was just created without page refresh
+                        console.log("Loading newly created IDP optimization data:", data.schedule_file, data.gap_file);
+                        
+                        // Use the load_data API endpoint directly with the files that were just created
+                        fetch('/api/load_data', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                schedule_file: data.schedule_file,
+                                gap_file: data.gap_file,
+                                forecast_file: idpFile
+                            })
+                        })
+                        .then(response => response.json())
+                        .then(loadResult => {
+                            if (loadResult.status === 'success') {
+                                console.log("Successfully loaded IDP optimization results");
+                                // Update the visualization with fresh data
+                                updateMetrics(loadResult.metrics);
+                                updateVisualization(loadResult.plotly_fig_path);
+                                
+                                // Update configuration UI
+                                if (loadResult.config) {
+                                    updateConfigUI(loadResult.config);
+                                }
+                            } else {
+                                console.error("Error loading IDP optimization results:", loadResult.message);
+                                alert("Error refreshing graphs. Please try loading the data manually.");
+                            }
+                        })
+                        .catch(error => {
+                            console.error("Error loading IDP optimization results:", error);
+                        });
+                    } else {
+                        alert('Error creating schedule: ' + data.message);
+                    }
+                })
+                .catch(error => {
+                    button.disabled = false;
+                    button.textContent = originalText;
+                    console.error('Error creating schedule from IDP:', error);
+                    alert('Error creating schedule. See console for details.');
+                });
+            });
+            
+            // Run optimization button
+            document.getElementById('runOptimizationBtn').addEventListener('click', function() {
+                const button = this;
+                const originalText = button.textContent;
+                button.disabled = true;
+                button.textContent = "Running Optimization... Please Wait";
+                
+                fetch('/api/run_optimization', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        use_integrated: true
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    button.disabled = false;
+                    button.textContent = originalText;
+                    
+                    if (data.status === 'success') {
+                        // Update dropdowns with new files
+                        if (data.schedule_file) {
+                            const option = document.createElement('option');
+                            option.value = data.schedule_file;
+                            option.textContent = data.schedule_file;
+                            scheduleFileSelect.insertBefore(option, scheduleFileSelect.firstChild);
+                            scheduleFileSelect.value = data.schedule_file;
+                        }
+                        
+                        if (data.gap_file) {
+                            const option = document.createElement('option');
+                            option.value = data.gap_file;
+                            option.textContent = data.gap_file;
+                            gapFileSelect.insertBefore(option, gapFileSelect.firstChild);
+                            gapFileSelect.value = data.gap_file;
+                        }
+                        
+                        // Simply alert the user and then directly load the data
+                        alert('Optimization completed successfully!');
+                        
+                        // Directly load the data that was just created without page refresh
+                        console.log("Loading newly created optimization data:", data.schedule_file, data.gap_file);
+                        
+                        // Use the load_data API endpoint directly with the files that were just created
+                        fetch('/api/load_data', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                schedule_file: data.schedule_file,
+                                gap_file: data.gap_file,
+                                forecast_file: document.getElementById('forecastFile').value
+                            })
+                        })
+                        .then(response => response.json())
+                        .then(loadResult => {
+                            if (loadResult.status === 'success') {
+                                console.log("Successfully loaded optimization results");
+                                // Update the visualization with fresh data
+                                updateMetrics(loadResult.metrics);
+                                updateVisualization(loadResult.plotly_fig_path);
+                                
+                                // Update configuration UI
+                                if (loadResult.config) {
+                                    updateConfigUI(loadResult.config);
+                                }
+                            } else {
+                                console.error("Error loading optimization results:", loadResult.message);
+                                alert("Error refreshing graphs. Please try loading the data manually.");
+                            }
+                        })
+                        .catch(error => {
+                            console.error("Error loading optimization results:", error);
+                        });
+                    } else {
+                        alert('Error running optimization: ' + data.message);
+                    }
+                })
+                .catch(error => {
+                    button.disabled = false;
+                    button.textContent = originalText;
+                    console.error('Error running optimization:', error);
+                    alert('Error running optimization. See console for details.');
+                });
+            });
+            
+            // Run Advisor Button Click 
+            document.getElementById('runAdvisorBtn').addEventListener('click', function() {
+                const scheduleFile = scheduleFileSelect.value;
+                const gapFile = gapFileSelect.value;
+                
+                if (!scheduleFile || !gapFile) {
+                    alert('Please load schedule data first before running the advisor.');
+                    return;
+                }
+                
+                const button = this;
+                const originalText = button.textContent;
+                button.disabled = true;
+                button.textContent = "Running Advisor... Please Wait";
+                
+                fetch('/api/run_advisor', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({})
+                })
+                .then(response => response.json())
+                .then(data => {
+                    button.disabled = false;
+                    button.textContent = originalText;
+                    
+                    if (data.status === 'success') {
+                        // Show the advisor results
+                        document.getElementById('advisor-placeholder').classList.add('d-none');
+                        const resultsContainer = document.getElementById('advisor-results');
+                        resultsContainer.classList.remove('d-none');
+                        
+                        // Build the results UI
+                        resultsContainer.innerHTML = '';
+                        
+                        // Add a title
+                        const title = document.createElement('h5');
+                        title.className = 'mb-3';
+                        title.textContent = 'Schedule Advisor Recommendations';
+                        resultsContainer.appendChild(title);
+                        
+                        // Add a description
+                        const description = document.createElement('p');
+                        description.className = 'mb-4';
+                        description.textContent = 'The schedule advisor analyzed your current schedule and suggests the following changes:';
+                        resultsContainer.appendChild(description);
+                        
+                        // Add the differences
+                        if (data.differences && data.differences.length > 0) {
+                            const differencesContainer = document.createElement('div');
+                            differencesContainer.className = 'card';
+                            
+                            const cardBody = document.createElement('div');
+                            cardBody.className = 'card-body';
+                            
+                            data.differences.forEach(diff => {
+                                const row = document.createElement('div');
+                                row.className = 'advisor-row';
+                                
+                                const labelCol = document.createElement('div');
+                                labelCol.className = 'advisor-label';
+                                labelCol.textContent = `${diff.section}.${diff.parameter}:`;
+                                
+                                const valuesCol = document.createElement('div');
+                                valuesCol.innerHTML = `<span class="advisor-current">Current: ${diff.current}</span> → <span class="advisor-suggested">Suggested: ${diff.suggested}</span>`;
+                                
+                                row.appendChild(labelCol);
+                                row.appendChild(valuesCol);
+                                cardBody.appendChild(row);
+                            });
+                            
+                            // Add apply button
+                            const applyBtnRow = document.createElement('div');
+                            applyBtnRow.className = 'mt-3 text-end';
+                            
+                            const applyBtn = document.createElement('button');
+                            applyBtn.className = 'btn btn-success';
+                            applyBtn.textContent = 'Apply All Recommendations';
+                            applyBtn.onclick = function() {
+                                // Apply advisor recommendations
+                                fetch('/api/load_config_profile', {
+                                    method: 'POST',
+                                    headers: {
+                                        'Content-Type': 'application/json',
+                                    },
+                                    body: JSON.stringify({
+                                        profile_name: 'advisor_suggestion'
+                                    })
+                                })
+                                .then(response => response.json())
+                                .then(applyData => {
+                                    if (applyData.status === 'success') {
+                                        alert('Advisor recommendations applied successfully!');
+                                        // Update the config UI
+                                        updateConfigUI(applyData.config);
+                                    } else {
+                                        alert('Error applying recommendations: ' + applyData.message);
+                                    }
+                                })
+                                .catch(error => {
+                                    console.error('Error applying recommendations:', error);
+                                    alert('Error applying recommendations. See console for details.');
+                                });
+                            };
+                            
+                            applyBtnRow.appendChild(applyBtn);
+                            cardBody.appendChild(applyBtnRow);
+                            
+                            differencesContainer.appendChild(cardBody);
+                            resultsContainer.appendChild(differencesContainer);
+                        } else {
+                            const noChanges = document.createElement('div');
+                            noChanges.className = 'alert alert-info';
+                            noChanges.textContent = 'The advisor found no significant changes to recommend. Your current configuration appears optimal.';
+                            resultsContainer.appendChild(noChanges);
+                        }
+                    } else {
+                        alert('Error running advisor: ' + data.message);
+                    }
+                })
+                .catch(error => {
+                    button.disabled = false;
+                    button.textContent = originalText;
+                    console.error('Error running advisor:', error);
+                    alert('Error running advisor. See console for details.');
+                });
+            });
+            
+            // Load Configuration Profile Button Click
+            document.getElementById('loadConfigBtn').addEventListener('click', function() {
+                const profileName = document.getElementById('configProfile').value;
+                
+                if (!profileName) {
+                    alert('Please select a configuration profile to load.');
+                    return;
+                }
+                
+                fetch('/api/load_config_profile', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        profile_name: profileName
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        // Update UI with loaded config
+                        updateConfigUI(data.config);
+                        alert(`Configuration profile "${profileName}" loaded successfully.`);
+                    } else {
+                        alert('Error loading configuration profile: ' + data.message);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading configuration profile:', error);
+                    alert('Error loading configuration profile. See console for details.');
+                });
+            });
+            
+            // Save Configuration Profile Button Click
+            document.getElementById('saveConfigBtn').addEventListener('click', function() {
+                const profileName = document.getElementById('saveProfileName').value;
+                
+                if (!profileName) {
+                    alert('Please enter a name for the configuration profile.');
+                    return;
+                }
+                
+                fetch('/api/save_config', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        profile_name: profileName
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        // Refresh profile list
+                        fetch('/api/get_config_profiles')
+                            .then(response => response.json())
+                            .then(profileData => {
+                                if (profileData.status === 'success' && profileData.profiles) {
+                                    const profileSelect = document.getElementById('configProfile');
+                                    profileSelect.innerHTML = '<option value="">Select a profile...</option>';
+                                    profileData.profiles.forEach(profile => {
+                                        const option = document.createElement('option');
+                                        option.value = profile;
+                                        option.textContent = profile;
+                                        profileSelect.appendChild(option);
+                                    });
+                                    // Select the new profile
+                                    profileSelect.value = profileName;
+                                }
+                            });
+                            
+                        alert(`Configuration profile "${profileName}" saved successfully.`);
+                        document.getElementById('saveProfileName').value = '';
+                    } else {
+                        alert('Error saving configuration profile: ' + data.message);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error saving configuration profile:', error);
+                    alert('Error saving configuration profile. See console for details.');
+                });
+            });
+            
+            // Setting update buttons
+            document.getElementById('updateGeneralSettingsBtn').addEventListener('click', function() {
+                const shiftLength = document.getElementById('shiftLength').value;
+                const intervalsPerDay = document.getElementById('intervalsPerDay').value;
+                const useDynamicWeights = document.getElementById('dynamicWeights').value === 'true';
+                const highDemandThreshold = document.getElementById('highDemandThreshold').value;
+                const lowDemandThreshold = document.getElementById('lowDemandThreshold').value;
+                
+                const button = this;
+                const originalText = button.textContent;
+                button.disabled = true;
+                button.textContent = "Updating...";
+                
+                fetch('/api/update_general_settings', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        shift_length: shiftLength,
+                        intervals_per_day: intervalsPerDay,
+                        use_dynamic_weights: useDynamicWeights,
+                        high_demand_threshold: highDemandThreshold,
+                        low_demand_threshold: lowDemandThreshold
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    button.disabled = false;
+                    button.textContent = originalText;
+                    
+                    if (data.status === 'success') {
+                        // Show a temporary success message
+                        button.textContent = "Updated ✓";
+                        button.classList.remove('btn-outline-info');
+                        button.classList.add('btn-success');
+                        
+                        // Reset after 2 seconds
+                        setTimeout(() => {
+                            button.textContent = originalText;
+                            button.classList.remove('btn-success');
+                            button.classList.add('btn-outline-info');
+                        }, 2000);
+                    } else {
+                        alert('Error updating general settings: ' + data.message);
+                    }
+                })
+                .catch(error => {
+                    button.disabled = false;
+                    button.textContent = originalText;
+                    console.error('Error updating general settings:', error);
+                    alert('Error updating general settings. See console for details.');
+                });
+            });
+            
+            // Team Settings Update Button Click
+            document.getElementById('updateTeamSettingsBtn').addEventListener('click', function() {
+                const teamSize = document.getElementById('teamSize').value;
+                const enforceTeamStartTimes = document.getElementById('enforceTeamStartTimes').value === 'true';
+                const allowPartialTeams = document.getElementById('allowPartialTeams').value === 'true';
+                const teamStartTimeStrategy = document.getElementById('teamStartTimeStrategy').value;
+                
+                const button = this;
+                const originalText = button.textContent;
+                button.disabled = true;
+                button.textContent = "Updating...";
+                
+                fetch('/api/update_team_settings', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        team_size: teamSize,
+                        enforce_team_start_times: enforceTeamStartTimes,
+                        allow_partial_teams: allowPartialTeams,
+                        team_start_time_strategy: teamStartTimeStrategy
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    button.disabled = false;
+                    button.textContent = originalText;
+                    
+                    if (data.status === 'success') {
+                        // Show a temporary success message
+                        button.textContent = "Updated ✓";
+                        button.classList.remove('btn-outline-info');
+                        button.classList.add('btn-success');
+                        
+                        // Reset after 2 seconds
+                        setTimeout(() => {
+                            button.textContent = originalText;
+                            button.classList.remove('btn-success');
+                            button.classList.add('btn-outline-info');
+                        }, 2000);
+                    } else {
+                        alert('Error updating team settings: ' + data.message);
+                    }
+                })
+                .catch(error => {
+                    button.disabled = false;
+                    button.textContent = originalText;
+                    console.error('Error updating team settings:', error);
+                    alert('Error updating team settings. See console for details.');
+                });
+            });
+            
+            // Optimization Settings Update Button Click
+            document.getElementById('updateOptimizationSettingsBtn').addEventListener('click', function() {
+                // Gather optimization settings
+                const iterations = document.getElementById('iterations').value;
+                const phase1Ratio = document.getElementById('phase1Ratio').value;
+                const maxMovesPerIteration = document.getElementById('maxMovesPerIteration').value;
+                const highDemandWeight = document.getElementById('highDemandWeight').value;
+                const lowDemandWeight = document.getElementById('lowDemandWeight').value;
+                const overnightWeight = document.getElementById('overnightWeight').value;
+                
+                const button = this;
+                const originalText = button.textContent;
+                button.disabled = true;
+                button.textContent = "Updating...";
+                
+                fetch('/api/update_optimization_settings', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        iterations: iterations,
+                        phase1_ratio: phase1Ratio,
+                        max_moves_per_iteration: maxMovesPerIteration,
+                        high_demand_weight: highDemandWeight,
+                        low_demand_weight: lowDemandWeight,
+                        overnight_weight: overnightWeight
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    button.disabled = false;
+                    button.textContent = originalText;
+                    
+                    if (data.status === 'success') {
+                        // Show a temporary success message
+                        button.textContent = "Updated ✓";
+                        button.classList.remove('btn-outline-info');
+                        button.classList.add('btn-success');
+                        
+                        // Reset after 2 seconds
+                        setTimeout(() => {
+                            button.textContent = originalText;
+                            button.classList.remove('btn-success');
+                            button.classList.add('btn-outline-info');
+                        }, 2000);
+                    } else {
+                        alert('Error updating optimization settings: ' + data.message);
+                    }
+                })
+                .catch(error => {
+                    button.disabled = false;
+                    button.textContent = originalText;
+                    console.error('Error updating optimization settings:', error);
+                    alert('Error updating optimization settings. See console for details.');
+                });
+            });
+            
+            // Helper Functions
+            // Function to load data with specified files
+            function loadData(scheduleFile, gapFile, forecastFile, retryCount = 0) {
+                const maxRetries = 3;
+                
+                console.log(`Loading data (attempt ${retryCount + 1}): Schedule=${scheduleFile}, Gap=${gapFile}`);
+                
+                fetch('/api/load_data', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        schedule_file: scheduleFile,
+                        gap_file: gapFile,
+                        forecast_file: forecastFile
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        // Successfully loaded data
+                        updateMetrics(data.metrics);
+                        updateVisualization(data.visualization);
+                        console.log('Successfully loaded data with updated files');
+                        
+                        // Update dropdown selections to match loaded data
+                        document.getElementById('scheduleFile').value = scheduleFile;
+                        document.getElementById('gapFile').value = gapFile;
+                        
+                        // Update configuration UI
+                        if (data.config) {
+                            updateConfigUI(data.config);
+                        }
+                    } else {
+                        console.error('Error loading data:', data.message);
+                        
+                        // Retry if needed
+                        if (retryCount < maxRetries) {
+                            console.log(`Retrying data load in ${(retryCount + 1) * 500}ms...`);
+                            setTimeout(() => {
+                                loadData(scheduleFile, gapFile, forecastFile, retryCount + 1);
+                            }, (retryCount + 1) * 500);
+                        }
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading data:', error);
+                    
+                    // Retry if needed
+                    if (retryCount < maxRetries) {
+                        console.log(`Retrying data load in ${(retryCount + 1) * 500}ms...`);
+                        setTimeout(() => {
+                            loadData(scheduleFile, gapFile, forecastFile, retryCount + 1);
+                        }, (retryCount + 1) * 500);
+                    }
+                });
+            }
+            
+            function updateMetrics(metrics) {
+                if (!metrics) return;
+                
+                // Update main metrics
+                document.getElementById('coverageRatio').textContent = (metrics.coverage_ratio * 100).toFixed(2) + '%';
+                document.getElementById('understaffedCount').textContent = metrics.understaffed_count;
+                document.getElementById('balancedCount').textContent = metrics.balanced_count;
+                document.getElementById('overstaffedCount').textContent = metrics.overstaffed_count;
+                
+                // Apply color classes based on values
+                const coverageRatioElem = document.getElementById('coverageRatio').parentElement;
+                const understaffedElem = document.getElementById('understaffedCount').parentElement;
+                const balancedElem = document.getElementById('balancedCount').parentElement;
+                const overstaffedElem = document.getElementById('overstaffedCount').parentElement;
+                
+                coverageRatioElem.className = 'card metrics-card';
+                understaffedElem.className = 'card metrics-card';
+                balancedElem.className = 'card metrics-card';
+                overstaffedElem.className = 'card metrics-card';
+                
+                if (metrics.coverage_ratio >= 0.98) {
+                    coverageRatioElem.classList.add('good');
+                } else if (metrics.coverage_ratio >= 0.95) {
+                    coverageRatioElem.classList.add('warning');
+                } else {
+                    coverageRatioElem.classList.add('problem');
+                }
+                
+                // Update worst staffing lists
+                const worstUnderstaffedList = document.getElementById('worstUnderstaffed');
+                worstUnderstaffedList.innerHTML = '';
+                
+                if (metrics.worst_understaffed && metrics.worst_understaffed.length > 0) {
+                    metrics.worst_understaffed.forEach(item => {
+                        const li = document.createElement('li');
+                        li.className = 'list-group-item';
+                        li.textContent = item;
+                        worstUnderstaffedList.appendChild(li);
+                    });
+                } else {
+                    const li = document.createElement('li');
+                    li.className = 'list-group-item text-muted';
+                    li.textContent = 'No significant understaffing';
+                    worstUnderstaffedList.appendChild(li);
+                }
+                
+                const worstOverstaffedList = document.getElementById('worstOverstaffed');
+                worstOverstaffedList.innerHTML = '';
+                
+                if (metrics.worst_overstaffed && metrics.worst_overstaffed.length > 0) {
+                    metrics.worst_overstaffed.forEach(item => {
+                        const li = document.createElement('li');
+                        li.className = 'list-group-item';
+                        li.textContent = item;
+                        worstOverstaffedList.appendChild(li);
+                    });
+                } else {
+                    const li = document.createElement('li');
+                    li.className = 'list-group-item text-muted';
+                    li.textContent = 'No significant overstaffing';
+                    worstOverstaffedList.appendChild(li);
+                }
+                
+                // Update pattern distribution
+                if (metrics.pattern_distribution) {
+                    for (let i = 0; i < 7; i++) {
+                        document.getElementById(`pattern${i}`).textContent = metrics.pattern_distribution[i];
+                    }
+                    
+                    // Update pattern visualization
+                    const patternVisualization = document.getElementById('patternVisualization');
+                    patternVisualization.innerHTML = '';
+                    
+                    const totalAgents = metrics.pattern_distribution.reduce((a, b) => a + b, 0);
+                    const barContainer = document.createElement('div');
+                    barContainer.style.display = 'flex';
+                    barContainer.style.width = '100%';
+                    barContainer.style.height = '30px';
+                    barContainer.style.marginBottom = '10px';
+                    
+                    const colors = [
+                        '#3498db', '#2ecc71', '#f1c40f', '#e74c3c', 
+                        '#9b59b6', '#1abc9c', '#e67e22'
+                    ];
+                    
+                    for (let i = 0; i < 7; i++) {
+                        const percentage = (metrics.pattern_distribution[i] / totalAgents) * 100;
+                        
+                        const bar = document.createElement('div');
+                        bar.style.height = '100%';
+                        bar.style.width = `${percentage}%`;
+                        bar.style.backgroundColor = colors[i];
+                        bar.style.position = 'relative';
+                        bar.title = `Pattern ${i}: ${metrics.pattern_distribution[i]} agents (${percentage.toFixed(1)}%)`;
+                        
+                        const label = document.createElement('div');
+                        label.style.position = 'absolute';
+                        label.style.top = '50%';
+                        label.style.left = '50%';
+                        label.style.transform = 'translate(-50%, -50%)';
+                        label.style.color = 'white';
+                        label.style.textShadow = '0 0 2px black';
+                        label.style.fontSize = '12px';
+                        label.style.fontWeight = 'bold';
+                        label.textContent = i;
+                        
+                        bar.appendChild(label);
+                        barContainer.appendChild(bar);
+                    }
+                    
+                    patternVisualization.appendChild(barContainer);
+                    
+                    // Add a legend
+                    const legend = document.createElement('div');
+                    legend.style.display = 'flex';
+                    legend.style.flexWrap = 'wrap';
+                    legend.style.fontSize = '12px';
+                    
+                    for (let i = 0; i < 7; i++) {
+                        const item = document.createElement('div');
+                        item.style.display = 'flex';
+                        item.style.alignItems = 'center';
+                        item.style.margin = '0 10px 5px 0';
+                        
+                        const colorBox = document.createElement('div');
+                        colorBox.style.width = '12px';
+                        colorBox.style.height = '12px';
+                        colorBox.style.backgroundColor = colors[i];
+                        colorBox.style.marginRight = '5px';
+                        
+                        item.appendChild(colorBox);
+                        item.appendChild(document.createTextNode(`Pattern ${i}`));
+                        
+                        legend.appendChild(item);
+                    }
+                    
+                    patternVisualization.appendChild(legend);
+                }
+            }
+            
+            function updateVisualization(plotlyFigPath) { // Changed parameter name
+                const container = document.getElementById('visualization-container');
+                container.innerHTML = ''; // Clear previous content, including the placeholder text
+
+                if (plotlyFigPath && typeof plotlyFigPath === 'string' && plotlyFigPath.trim() !== '') {
+                    console.log("Received plotlyFigPath for visualization:", plotlyFigPath);
+                    let vizPath = plotlyFigPath.replace(/\\/g, '/'); // Normalize path separators
+                    
+                    const iframe = document.createElement('iframe');
+                    iframe.id = 'staffingVisualizationFrame'; // Consistent ID for the iframe
+                    // Prepend "/" to make it relative to the root, assuming vizPath is like "outputs/file.html"
+                    iframe.src = "/" + vizPath;
+                    
+                    iframe.style.width = "100%";
+                    iframe.style.height = "750px"; // Increased height by 25% (600px * 1.25)
+                    iframe.style.border = "none"; // Remove iframe border
+                    iframe.title = "Staffing Visualization"; // Accessibility
+
+                    container.appendChild(iframe);
+                    console.log(`Staffing visualization iframe src set to: ${iframe.src}`);
+                } else {
+                    console.warn("plotlyFigPath is missing or invalid. Cannot update visualization. Path received:", plotlyFigPath);
+                    const placeholder = document.createElement('p');
+                    placeholder.className = 'text-muted';
+                    if (plotlyFigPath === null || typeof plotlyFigPath === 'undefined') {
+                        placeholder.textContent = 'Visualization data path not provided.';
+                    } else if (typeof plotlyFigPath !== 'string' || plotlyFigPath.trim() === '') {
+                         placeholder.textContent = 'Visualization data path is empty or invalid.';
+                    } else { // Should not happen if the above conditions are met, but as a fallback
+                         placeholder.textContent = 'Load schedule data to view staffing visualization.';
+                    }
+                    container.appendChild(placeholder);
+                }
+            }
+            
+            // Day Off Settings Update Button Click
+            document.getElementById('updateDayOffSettingsBtn').addEventListener('click', function() {
+                const allowSplitDayOffs = document.getElementById('allowSplitDayOffs').value === 'true';
+                const splitPercentage = document.getElementById('splitPercentage').value;
+                const allowOneWeekendDay = document.getElementById('allowOneWeekendDay').value === 'true';
+                const oneWeekendDayPercentage = document.getElementById('oneWeekendDayPercentage').value;
+                
+                const button = this;
+                const originalText = button.textContent;
+                button.disabled = true;
+                button.textContent = "Updating...";
+                
+                fetch('/api/update_day_off_settings', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        allow_split_day_offs: allowSplitDayOffs,
+                        split_percentage: splitPercentage,
+                        allow_one_weekend_day: allowOneWeekendDay,
+                        one_weekend_day_percentage: oneWeekendDayPercentage
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    button.disabled = false;
+                    button.textContent = originalText;
+                    
+                    if (data.status === 'success') {
+                        // Show a temporary success message
+                        button.textContent = "Updated ✓";
+                        button.classList.remove('btn-outline-info');
+                        button.classList.add('btn-success');
+                        
+                        // Reset after 2 seconds
+                        setTimeout(() => {
+                            button.textContent = originalText;
+                            button.classList.remove('btn-success');
+                            button.classList.add('btn-outline-info');
+                        }, 2000);
+                    } else {
+                        alert('Error updating day-off pattern settings: ' + data.message);
+                    }
+                })
+                .catch(error => {
+                    button.disabled = false;
+                    button.textContent = originalText;
+                    console.error('Error updating day-off pattern settings:', error);
+                    alert('Error updating day-off pattern settings. See console for details.');
+                });
+            });
+            
+            // Split percentage slider display update
+            document.getElementById('splitPercentage').addEventListener('input', function() {
+                document.getElementById('splitPercentageDisplay').textContent = this.value + '%';
+            });
+            
+            // One weekend day percentage slider display update
+            document.getElementById('oneWeekendDayPercentage').addEventListener('input', function() {
+                document.getElementById('oneWeekendDayPercentageDisplay').textContent = this.value + '%';
+            });
+            
+            // Update configuration UI with values from loaded config
+            function updateConfigUI(config) {
+                // Update general settings
+                if (config.constants) {
+                    document.getElementById('shiftLength').value = config.constants.shift_length || 8.5;
+                    document.getElementById('intervalsPerDay').value = config.constants.intervals_per_day || 48;
+                }
+                
+                if (config.pattern_distribution) {
+                    document.getElementById('dynamicWeights').value =
+                        (config.pattern_distribution.use_dynamic_weights === false) ? 'false' : 'true';
+                }
+                
+                if (config.demand_analysis) {
+                    document.getElementById('highDemandThreshold').value =
+                        config.demand_analysis.high_demand_threshold_percentile || 75;
+                    document.getElementById('lowDemandThreshold').value =
+                        config.demand_analysis.low_demand_threshold_percentile || 25;
+                }
+                
+                // Update day-off pattern settings
+                if (config.day_off_patterns) {
+                    const dayOffConfig = config.day_off_patterns;
+                    
+                    document.getElementById('allowSplitDayOffs').value =
+                        (dayOffConfig.allow_split_day_offs === true) ? 'true' : 'false';
+                    
+                    document.getElementById('allowOneWeekendDay').value =
+                        (dayOffConfig.allow_one_weekend_day === true) ? 'true' : 'false';
+                    
+                    const splitPercentage = dayOffConfig.split_day_offs_percentage || 30;
+                    document.getElementById('splitPercentage').value = splitPercentage;
+                    document.getElementById('splitPercentageDisplay').textContent = splitPercentage + '%';
+                    
+                    const oneWeekendDayPercentage = dayOffConfig.one_weekend_day_percentage || 40;
+                    document.getElementById('oneWeekendDayPercentage').value = oneWeekendDayPercentage;
+                    document.getElementById('oneWeekendDayPercentageDisplay').textContent = oneWeekendDayPercentage + '%';
+                }
+                
+                // Update team settings
+                if (config.team_constraints) {
+                    const teamConfig = config.team_constraints;
+                    
+                    document.getElementById('teamSize').value = teamConfig.default_team_size || 12;
+                    document.getElementById('enforceTeamStartTimes').value =
+                        (teamConfig.enforce_team_start_times === false) ? 'false' : 'true';
+                    document.getElementById('allowPartialTeams').value =
+                        (teamConfig.allow_partial_teams === false) ? 'false' : 'true';
+                    
+                    const strategy = teamConfig.team_start_time_strategy || 'weighted_distribution';
+                    document.getElementById('teamStartTimeStrategy').value = strategy;
+                }
+                
+                // Update optimization settings
+                if (config.optimization) {
+                    const optConfig = config.optimization;
+                    
+                    document.getElementById('iterations').value = optConfig.iterations || 60;
+                    document.getElementById('phase1Ratio').value = optConfig.phase1_ratio || 0.5;
+                    document.getElementById('maxMovesPerIteration').value = optConfig.max_moves_per_iteration || 3;
+                    document.getElementById('highDemandWeight').value = optConfig.high_demand_period_weight || 0.5;
+                    document.getElementById('lowDemandWeight').value = optConfig.low_demand_period_weight || 2.0;
+                    document.getElementById('overnightWeight').value = optConfig.overnight_period_weight || 2.5;
+                }
+            }
+            
+            // Function to auto-load the most recent files when the page first loads
+            function autoloadLatestFiles() {
+                console.log("Starting auto-load process for latest files");
+                
+                // Get fresh list of files from server
+                Promise.all([
+                    fetch('/api/get_files?pattern=agent_schedules_perfect_*.csv').then(r => r.json()),
+                    fetch('/api/get_files?pattern=staffing_gap_analysis_perfect_*.csv').then(r => r.json())
+                ]).then(([scheduleResponse, gapResponse]) => {
+                    const scheduleFiles = scheduleResponse.files || [];
+                    const gapFiles = gapResponse.files || [];
+                    
+                    console.log(`Found ${scheduleFiles.length} schedule files and ${gapFiles.length} gap files`);
+                    
+                    if (scheduleFiles.length > 0 && gapFiles.length > 0) {
+                        // Get the most recent files (they're already sorted newest first)
+                        const latestScheduleFile = scheduleFiles[0];
+                        const latestGapFile = gapFiles[0];
+                        
+                        console.log(`Loading newest files: ${latestScheduleFile} and ${latestGapFile}`);
+                        
+                        // Update dropdowns with these files
+                        if (scheduleFileSelect.options.length > 0) {
+                            // Refresh the dropdown options
+                            scheduleFileSelect.innerHTML = '<option value="">Select a file...</option>';
+                            scheduleFiles.forEach(file => {
+                                const option = document.createElement('option');
+                                option.value = file;
+                                option.textContent = file;
+                                scheduleFileSelect.appendChild(option);
+                            });
+                            scheduleFileSelect.value = latestScheduleFile;
+                        }
+                        
+                        if (gapFileSelect.options.length > 0) {
+                            // Refresh the dropdown options
+                            gapFileSelect.innerHTML = '<option value="">Select a file...</option>';
+                            gapFiles.forEach(file => {
+                                const option = document.createElement('option');
+                                option.value = file;
+                                option.textContent = file;
+                                gapFileSelect.appendChild(option);
+                            });
+                            gapFileSelect.value = latestGapFile;
+                        }
+                        
+                        // Now load the data with these files (use a slight delay to ensure dropdowns are updated)
+                        setTimeout(() => {
+                            console.log("Auto-loading latest data with files:", latestScheduleFile, latestGapFile);
+                            fetch('/api/load_data', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({
+                                    schedule_file: latestScheduleFile,
+                                    gap_file: latestGapFile,
+                                    forecast_file: document.getElementById('forecastFile').value
+                                })
+                            })
+                            .then(response => response.json())
+                            .then(data => {
+                                if (data.status === 'success') {
+                                    console.log("Successfully loaded latest data");
+                                    // Update the visualization with fresh data
+                                    updateMetrics(data.metrics);
+                                    updateVisualization(data.plotly_fig_path);
+                                    
+                                    // Update configuration UI
+                                    if (data.config) {
+                                        updateConfigUI(data.config);
+                                    }
+                                } else {
+                                    console.error("Error auto-loading data:", data.message);
+                                }
+                            })
+                            .catch(error => {
+                                console.error("Error in auto-load fetch:", error);
+                            });
+                        }, 200);
+                    } else {
+                        console.log("No files found to auto-load");
+                    }
+                }).catch(error => {
+                    console.error("Error fetching file lists for auto-load:", error);
+                });
+            }
+            
+            // Trigger auto-load on page initialization with a delay to ensure DOM is ready
+            setTimeout(autoloadLatestFiles, 1000);
+            
+            // Also add event listener for page visibility changes (when user returns to the tab)
+            document.addEventListener('visibilitychange', function() {
+                if (!document.hidden) {
+                    // When page becomes visible again, refresh the data
+                    console.log("Page became visible, refreshing data");
+                    autoloadLatestFiles();
+                }
+            });
+
+            // --- HOOP Settings Logic ---
+            const hoop247Toggle = document.getElementById('hoop-24-7-toggle');
+            const dailyHoopSettingsDiv = document.getElementById('daily-hoop-settings');
+            const daysOfWeek = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
+
+            function setDailyHoopFieldsDisabled(disabled) {
+                daysOfWeek.forEach(day => {
+                    document.getElementById(`hoop-${day}-start`).disabled = disabled;
+                    document.getElementById(`hoop-${day}-end`).disabled = disabled;
+                    document.getElementById(`hoop-${day}-operational`).disabled = disabled;
+                });
+                // Or, if hiding is preferred:
+                // dailyHoopSettingsDiv.style.display = disabled ? 'none' : '';
+            }
+
+            async function loadHoopSettings() {
+                try {
+                    const response = await fetch('/test/hoop_config_works_now?cachebust=' + new Date().getTime()); // Added cache-busting
+                    let rawResponseText;
+                    try {
+                        rawResponseText = await response.text(); // Get raw text first
+                        console.log("Raw response text from /test/hoop_config_works_now:", rawResponseText);
+                    } catch (err) {
+                        console.error("Error getting raw text from response:", err);
+                        throw new Error("Failed to get raw text from server response. Original error: " + err.message);
+                    }
+
+                    if (!response.ok) {
+                        // Attempt to parse error response if available
+                        let errorBody = "Could not retrieve error details from raw text: " + rawResponseText;
+                        try {
+                            // Try to parse the raw text as JSON for error details
+                            const errorJson = JSON.parse(rawResponseText);
+                            errorBody = errorJson.error || JSON.stringify(errorJson);
+                        } catch (e) {
+                            // If raw text is not JSON, use it as is
+                            // errorBody is already set
+                        }
+                        console.error(`Error fetching HOOP config: ${response.status} - ${errorBody}`);
+                        throw new Error(`HTTP error! status: ${response.status}. Message: ${errorBody}`);
+                    }
+                    
+                    let hoopSettings;
+                    try {
+                        hoopSettings = JSON.parse(rawResponseText); // Parse the raw text
+                    } catch (e) {
+                        console.error("Error parsing raw response text as JSON:", e);
+                        console.error("Raw text that failed to parse:", rawResponseText);
+                        throw new Error("Failed to parse HOOP settings from server response. Raw text: " + rawResponseText);
+                    }
+                    console.log("Parsed HOOP settings from API:", hoopSettings);
+
+                    // Enhanced logging to debug the exact state of hoopSettings
+                    console.log("Type of hoopSettings:", typeof hoopSettings);
+                    if (hoopSettings !== null && typeof hoopSettings === 'object') {
+                        console.log("Does hoopSettings have 'days' property?", hoopSettings.hasOwnProperty('days'));
+                        if (hoopSettings.hasOwnProperty('days')) {
+                            console.log("Value of hoopSettings.days:", hoopSettings.days);
+                            console.log("Type of hoopSettings.days:", typeof hoopSettings.days);
+                        } else {
+                            console.log("hoopSettings.days is MISSING.");
+                        }
+                    } else {
+                        console.log("hoopSettings is null or not an object.");
+                    }
+
+                    if (hoopSettings && hoopSettings.days) { // Check if hoopSettings and hoopSettings.days are valid
+                        hoop247Toggle.checked = hoopSettings.is_24_7;
+
+                        daysOfWeek.forEach(day => {
+                            const dayKey = day.charAt(0).toUpperCase() + day.slice(1); // Capitalize first letter
+                            const daySettings = hoopSettings.days[dayKey];
+                            
+                            if (daySettings) {
+                                document.getElementById(`hoop-${day}-start`).value = daySettings.start_time || "00:00";
+                                document.getElementById(`hoop-${day}-end`).value = daySettings.end_time || "00:00";
+                                document.getElementById(`hoop-${day}-operational`).checked = daySettings.is_operational === true;
+                            } else {
+                                console.warn(`HOOP settings for ${dayKey} not found. Using defaults.`);
+                                document.getElementById(`hoop-${day}-start`).value = "00:00";
+                                document.getElementById(`hoop-${day}-end`).value = "00:00";
+                                document.getElementById(`hoop-${day}-operational`).checked = false;
+                            }
+                        });
+
+                        // Set initial state of daily fields based on is_24_7
+                        setDailyHoopFieldsDisabled(hoopSettings.is_24_7);
+                    } else {
+                        console.error("CRITICAL: hoopSettings object is present BUT hoopSettings.days is missing or invalid.");
+                        console.error("Actual hoopSettings object received by client that caused the issue:", JSON.stringify(hoopSettings, null, 2));
+                        // Fallback: set to default non-operational state or display an error
+                        hoop247Toggle.checked = false;
+                        daysOfWeek.forEach(day => {
+                            document.getElementById(`hoop-${day}-start`).value = "00:00";
+                            document.getElementById(`hoop-${day}-end`).value = "00:00";
+                            document.getElementById(`hoop-${day}-operational`).checked = false;
+                        });
+                        setDailyHoopFieldsDisabled(false); // Enable fields for manual input if data is bad
+                        alert("Could not load Hours of Operation settings properly. Please check the configuration or console for errors.");
+                    }
+
+                } catch (error) {
+                    console.error("Error in loadHoopSettings function:", error);
+                    // Display a more user-friendly error or use default values
+                    alert(`Failed to load Hours of Operation settings: ${error.message}. Please check console for details.`);
+                    // Fallback to a default non-operational state
+                    hoop247Toggle.checked = false;
+                    daysOfWeek.forEach(day => {
+                        document.getElementById(`hoop-${day}-start`).value = "00:00";
+                        document.getElementById(`hoop-${day}-end`).value = "00:00";
+                        document.getElementById(`hoop-${day}-operational`).checked = false;
+                    });
+                    setDailyHoopFieldsDisabled(false);
+                }
+            }
+
+            hoop247Toggle.addEventListener('change', function() {
+                setDailyHoopFieldsDisabled(this.checked);
+            });
+
+            // Call loadHoopSettings when the document is ready
+            loadHoopSettings();
+            // --- End HOOP Settings Logic ---
+// --- Save HOOP Settings Logic ---
+            const saveHoopSettingsButton = document.getElementById('save-hoop-settings');
+            if (saveHoopSettingsButton) {
+                saveHoopSettingsButton.addEventListener('click', function() {
+                    const is247Enabled = document.getElementById('hoop-24-7-toggle').checked;
+                    const daysData = {};
+                    const daysOfWeekLower = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
+                    const daysOfWeekCapitalized = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+
+                    daysOfWeekLower.forEach((day, index) => {
+                        const startTime = document.getElementById(`hoop-${day}-start`).value;
+                        const endTime = document.getElementById(`hoop-${day}-end`).value;
+                        const isOperational = document.getElementById(`hoop-${day}-operational`).checked;
+                        daysData[daysOfWeekCapitalized[index]] = {
+                            "start_time": startTime,
+                            "end_time": endTime,
+                            "is_operational": isOperational
+                        };
+                    });
+
+                    const hoopDataToSave = {
+                        is_24_7: is247Enabled,
+                        days: daysData
+                    };
+
+                    console.log('Saving HOOP settings:', hoopDataToSave);
+
+                    fetch('/test/hoop_config_save_works_now', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify(hoopDataToSave),
+                    })
+                    .then(response => {
+                        if (!response.ok) {
+                            return response.text().then(text => { throw new Error(`Server error: ${response.status} - ${text}`) });
+                        }
+                        return response.json(); 
+                    })
+                    .then(data => {
+                        console.log('Save HOOP response:', data);
+                        alert('HOOP settings saved successfully!'); 
+                    })
+                    .catch(error => {
+                        console.error('Error saving HOOP settings:', error);
+                        alert('Error saving HOOP settings. ' + error.message);
+                    });
+                });
+            }
+            // --- End Save HOOP Settings Logic ---
+
+            // --- Simulation Tab Logic ---
+// NOTE (Issue 2: HTML Rendering as Plain Text for simulation percentage inputs):
+// The HTML structure for the 'simSplitDayOffsPercentage' and 'simOneWeekendDayPercentage' input fields,
+// along with their labels and helper text (defined around lines 760-775 in this document),
+// is currently statically included in the HTML.
+//
+// The existing JavaScript code interacts with these pre-defined elements primarily by:
+//  - Reading their 'value' (e.g., when starting a simulation).
+//  - Setting their 'value' (e.g., in `setDefaultSimulationParameters` or `loadBaselineSimParamsBtn`).
+//  - Modifying their 'disabled' state (e.g., in `updateDependentSimParams`).
+// These operations are standard DOM property manipulations and should not cause HTML to render as text.
+//
+// If, in any part of the workflow or future modifications, these input fields or their surrounding
+// containers were to be dynamically generated or replaced using JavaScript with an HTML string,
+// it is crucial to use methods that correctly parse the string as HTML elements.
+// For instance:
+//   - Correct for inserting HTML: `parentElement.innerHTML = newHtmlString;`
+//   - Correct for inserting HTML (jQuery): `$(parentElement).append(newHtmlString);`
+//
+//   - Incorrect (would render HTML tags as plain text): `parentElement.textContent = newHtmlString;`
+//   - Incorrect (would render HTML tags as plain text): `parentElement.innerText = newHtmlString;`
+//
+// Adhering to this practice ensures that the browser interprets HTML tags as intended, rather than
+// displaying them as literal characters on the page. As of the current review, no JavaScript code
+// performing such dynamic HTML string insertion for these specific input fields has been identified
+// in this file. The existing dynamic updates (e.g., for the simulations list) correctly use `innerHTML`.
+            const startSimulationBtn = document.getElementById('startSimulationBtn');
+            const simHighDemandWeightInput = document.getElementById('simHighDemandWeight');
+            const simOvernightWeightInput = document.getElementById('simOvernightWeight');
+            const simLowDemandWeightInput = document.getElementById('simLowDemandWeight');
+            const simBusinessHoursBoostInput = document.getElementById('simBusinessHoursBoost');
+            const simAllowSplitDayOffsInput = document.getElementById('simAllowSplitDayOffs');
+            const simAllowOneWeekendDayInput = document.getElementById('simAllowOneWeekendDay');
+            const simSplitDayOffsPercentageInput = document.getElementById('simSplitDayOffsPercentage');
+            const simOneWeekendDayPercentageInput = document.getElementById('simOneWeekendDayPercentage');
+            const optimizationIterationsOptionsInput = document.getElementById('optimizationIterationsOptions'); // Added
+            const simulationStatusDiv = document.getElementById('simulationStatus');
+            const searchStrategySelect = document.getElementById('searchStrategySelect');
+            const numCombinationsContainer = document.getElementById('numCombinationsContainer');
+            const numCombinationsInput = document.getElementById('numCombinationsInput');
+
+            if (searchStrategySelect) {
+                searchStrategySelect.addEventListener('change', function() {
+                    if (this.value === 'random') {
+                        numCombinationsContainer.style.display = 'block';
+                    } else {
+                        numCombinationsContainer.style.display = 'none';
+                    }
+                });
+            }
+
+            function updateDependentSimParams() {
+                const allowSplit = simAllowSplitDayOffsInput.value.toLowerCase().split(',').map(s=>s.trim()).includes('true');
+                simSplitDayOffsPercentageInput.disabled = !allowSplit;
+                if (!allowSplit) {
+                    simSplitDayOffsPercentageInput.value = ''; // Clear if disabled
+                }
+
+                const allowOneWeekend = simAllowOneWeekendDayInput.value.toLowerCase().split(',').map(s=>s.trim()).includes('true');
+                simOneWeekendDayPercentageInput.disabled = !allowOneWeekend;
+                if (!allowOneWeekend) {
+                    simOneWeekendDayPercentageInput.value = ''; // Clear if disabled
+                }
+            }
+
+            if (simAllowSplitDayOffsInput) {
+                simAllowSplitDayOffsInput.addEventListener('input', updateDependentSimParams);
+            }
+            if (simAllowOneWeekendDayInput) {
+                simAllowOneWeekendDayInput.addEventListener('input', updateDependentSimParams);
+            }
+
+            // --- BEGIN: Added for Simulation Baseline and Defaults ---
+            const loadBaselineSimParamsBtn = document.getElementById('loadBaselineSimParamsBtn');
+            const simulationTab = document.getElementById('simulation-tab');
+
+            function setDefaultSimulationParameters() {
+                console.log("Setting default simulation parameters.");
+                if(document.getElementById('simHighDemandWeight')) document.getElementById('simHighDemandWeight').value = "0.3, 0.5, 0.7";
+                if(document.getElementById('simOvernightWeight')) document.getElementById('simOvernightWeight').value = "2.5, 3.0, 3.5";
+                if(document.getElementById('simLowDemandWeight')) document.getElementById('simLowDemandWeight').value = "1.5, 2.0, 2.5";
+                if(document.getElementById('simBusinessHoursBoost')) document.getElementById('simBusinessHoursBoost').value = "1.1, 1.2, 1.3, 1.4";
+                if(document.getElementById('simAllowSplitDayOffs')) document.getElementById('simAllowSplitDayOffs').value = "true, false";
+                if(document.getElementById('simAllowOneWeekendDay')) document.getElementById('simAllowOneWeekendDay').value = "true, false";
+                if(document.getElementById('simSplitDayOffsPercentage')) document.getElementById('simSplitDayOffsPercentage').value = "20, 30, 40";
+                if(document.getElementById('simOneWeekendDayPercentage')) document.getElementById('simOneWeekendDayPercentage').value = "30, 40, 50";
+                if(document.getElementById('optimizationIterationsOptions')) document.getElementById('optimizationIterationsOptions').value = "60, 80"; // Default for new field
+                updateDependentSimParams(); // Call to set initial state
+            }
+
+            if (simulationTab) {
+                simulationTab.addEventListener('shown.bs.tab', function (event) {
+                    // Call setDefaultSimulationParameters when the simulation tab is shown
+                    // This could be called only once if preferred, by adding a flag.
+                    setDefaultSimulationParameters();
+                    console.log('Simulation tab shown, fetching simulations and setting defaults.'); // Combined log
+                    fetchAndDisplaySimulations(); // Keep existing functionality
+                });
+            } else {
+                console.warn("Simulation tab element not found for attaching default parameter logic.");
+            }
+            
+            if (loadBaselineSimParamsBtn) {
+                loadBaselineSimParamsBtn.addEventListener('click', function() {
+                    console.log("Load Baseline Simulation Parameters button clicked.");
+
+                    // Get current values from main configuration tabs
+                    const currentHighDemand = parseFloat(document.getElementById('highDemandWeight').value);
+                    const currentOvernight = parseFloat(document.getElementById('overnightWeight').value);
+                    const currentLowDemand = parseFloat(document.getElementById('lowDemandWeight').value);
+                    const currentBizBoost = parseFloat(document.getElementById('businessHoursBoost').value);
+                    const currentSplitOffs = document.getElementById('allowSplitDayOffs').value === 'true';
+                    const currentOneWeekend = document.getElementById('allowOneWeekendDay').value === 'true';
+                    const currentSplitPercentage = parseInt(document.getElementById('splitPercentage').value, 10);
+                    const currentOneWeekendPercentage = parseInt(document.getElementById('oneWeekendDayPercentage').value, 10);
+
+                    // Helper to generate numeric range
+                    const generateNumericRange = (currentVal, step = 0.2, points = 3) => {
+                        if (isNaN(currentVal)) return "";
+                        const range = [];
+                        // For 3 points: current - step, current, current + step
+                        // For 5 points: current - 2*step, current - step, current, current + step, current + 2*step
+                        const halfPoints = Math.floor(points / 2);
+                        for (let i = -halfPoints; i <= halfPoints; i++) {
+                            range.push(parseFloat((currentVal + i * step).toFixed(1)));
+                        }
+                        return range.filter(v => !isNaN(v) && v >= 0).join(', '); // Ensure positive and filter NaNs
+                    };
+                    
+                    // Helper to generate boolean range
+                    const generateBooleanRange = (currentVal) => {
+                        return currentVal ? "true, false" : "false, true";
+                    };
+
+                    // Set the .value of the corresponding sim... input fields
+                    if(document.getElementById('simHighDemandWeight')) document.getElementById('simHighDemandWeight').value = generateNumericRange(currentHighDemand, 0.2);
+                    if(document.getElementById('simOvernightWeight')) document.getElementById('simOvernightWeight').value = generateNumericRange(currentOvernight, 0.5);
+                    if(document.getElementById('simLowDemandWeight')) document.getElementById('simLowDemandWeight').value = generateNumericRange(currentLowDemand, 0.5);
+                    if(document.getElementById('simBusinessHoursBoost')) document.getElementById('simBusinessHoursBoost').value = generateNumericRange(currentBizBoost, 0.1);
+                    if(document.getElementById('simAllowSplitDayOffs')) document.getElementById('simAllowSplitDayOffs').value = generateBooleanRange(currentSplitOffs);
+                    if(document.getElementById('simAllowOneWeekendDay')) document.getElementById('simAllowOneWeekendDay').value = generateBooleanRange(currentOneWeekend);
+
+                    if(document.getElementById('simSplitDayOffsPercentage')) {
+                        document.getElementById('simSplitDayOffsPercentage').value = currentSplitOffs ? generateNumericRange(currentSplitPercentage, 10) : "0";
+                    }
+                    if(document.getElementById('simOneWeekendDayPercentage')) {
+                        document.getElementById('simOneWeekendDayPercentage').value = currentOneWeekend ? generateNumericRange(currentOneWeekendPercentage, 10) : "0";
+                    }
+                    // Load baseline for optimization iterations - using the current single value from optimization tab
+                    const currentOptimizationIterations = parseInt(document.getElementById('iterations').value, 10);
+                    if(document.getElementById('optimizationIterationsOptions')) {
+                        document.getElementById('optimizationIterationsOptions').value = generateNumericRange(currentOptimizationIterations, 20); // e.g., 60 -> 40,60,80
+                    }
+                    
+                    updateDependentSimParams(); // Call after setting baseline
+                    console.log("Baseline parameters loaded into simulation inputs.");
+                });
+            } else {
+                 console.warn("Load Baseline Simulation Parameters button not found.");
+            }
+            // --- END: Added for Simulation Baseline and Defaults ---
+
+
+            if (startSimulationBtn) {
+                startSimulationBtn.addEventListener('click', function() {
+                    const highDemandWeights = simHighDemandWeightInput.value.split(',').map(s => s.trim()).filter(s => s !== "");
+                    const overnightWeights = simOvernightWeightInput.value.split(',').map(s => s.trim()).filter(s => s !== "");
+                    const lowDemandWeights = simLowDemandWeightInput.value.split(',').map(s => s.trim()).filter(s => s !== "");
+                    const businessHoursBoosts = simBusinessHoursBoostInput.value.split(',').map(s => s.trim()).filter(s => s !== "");
+
+                    const parseBooleanArray = (inputString) => { // Now returns strings "true" or "false"
+                        if (!inputString || inputString.trim() === '') return [];
+                        return inputString.split(',')
+                            .map(s => s.trim().toLowerCase())
+                            .filter(s => s === 'true' || s === 'false');
+                    };
+
+                    const allowSplitDayOffsOptions = parseBooleanArray(simAllowSplitDayOffsInput.value);
+                    const allowOneWeekendDayOptions = parseBooleanArray(simAllowOneWeekendDayInput.value);
+
+                    let splitDayOffsPercentageOptions = [];
+                    if (!simSplitDayOffsPercentageInput.disabled && simSplitDayOffsPercentageInput.value.trim() !== '') {
+                        splitDayOffsPercentageOptions = simSplitDayOffsPercentageInput.value.split(',').map(s => s.trim()).filter(s => s !== "");
+                    }
+
+                    let oneWeekendDayPercentageOptions = [];
+                    if (!simOneWeekendDayPercentageInput.disabled && simOneWeekendDayPercentageInput.value.trim() !== '') {
+                        oneWeekendDayPercentageOptions = simOneWeekendDayPercentageInput.value.split(',').map(s => s.trim()).filter(s => s !== "");
+                    }
+                    
+                    const optimizationIterations = optimizationIterationsOptionsInput.value.split(',').map(s => s.trim()).filter(s => s !== "");
+
+                    const searchStrategy = searchStrategySelect.value;
+                    const payload = { // Renamed from simulationParams
+                        search_strategy: searchStrategy,
+                    };
+
+                    // Helper function to add parameter options to a target object if they have values
+                    const addParamOptionsToTarget = (target, key, valueArray) => {
+                        if (valueArray && valueArray.length > 0) {
+                            target[key] = valueArray;
+                        }
+                    };
+
+                    if (searchStrategy === 'grid' || searchStrategy === 'random') {
+                        payload.params = {}; // Initialize params object for grid/random search
+
+                        addParamOptionsToTarget(payload.params, 'user_defined_high_demand_period_weight_options', highDemandWeights);
+                        addParamOptionsToTarget(payload.params, 'user_defined_overnight_period_weight_options', overnightWeights);
+                        addParamOptionsToTarget(payload.params, 'user_defined_low_demand_period_weight_options', lowDemandWeights);
+                        addParamOptionsToTarget(payload.params, 'user_defined_business_hours_boost_options', businessHoursBoosts);
+                        addParamOptionsToTarget(payload.params, 'user_defined_allow_split_day_offs_options', allowSplitDayOffsOptions);
+                        addParamOptionsToTarget(payload.params, 'user_defined_allow_one_weekend_day_options', allowOneWeekendDayOptions);
+                        addParamOptionsToTarget(payload.params, 'user_defined_split_day_offs_percentage_options', splitDayOffsPercentageOptions);
+                        addParamOptionsToTarget(payload.params, 'user_defined_one_weekend_day_percentage_options', oneWeekendDayPercentageOptions);
+                        addParamOptionsToTarget(payload.params, 'user_defined_optimization_iterations_options', optimizationIterations); // Added
+
+                        if (searchStrategy === 'random') {
+                            const numCombinations = parseInt(numCombinationsInput.value, 10);
+                            if (isNaN(numCombinations) || numCombinations < 1) {
+                                simulationStatusDiv.innerHTML = '<div class="alert alert-danger">Please enter a valid number of combinations for Random Search.</div>';
+                                return;
+                            }
+                            payload.num_combinations = numCombinations; // Add to top-level payload
+                        }
+                    } else { // Manual / Single Run - add params directly to payload
+                        addParamOptionsToTarget(payload, 'user_defined_high_demand_period_weight_options', highDemandWeights);
+                        addParamOptionsToTarget(payload, 'user_defined_overnight_period_weight_options', overnightWeights);
+                        addParamOptionsToTarget(payload, 'user_defined_low_demand_period_weight_options', lowDemandWeights);
+                        addParamOptionsToTarget(payload, 'user_defined_business_hours_boost_options', businessHoursBoosts);
+                        addParamOptionsToTarget(payload, 'user_defined_allow_split_day_offs_options', allowSplitDayOffsOptions);
+                        addParamOptionsToTarget(payload, 'user_defined_allow_one_weekend_day_options', allowOneWeekendDayOptions);
+                        addParamOptionsToTarget(payload, 'user_defined_split_day_offs_percentage_options', splitDayOffsPercentageOptions);
+                        addParamOptionsToTarget(payload, 'user_defined_one_weekend_day_percentage_options', oneWeekendDayPercentageOptions);
+                        addParamOptionsToTarget(payload, 'user_defined_optimization_iterations_options', optimizationIterations); // Added
+                    }
+
+                    simulationStatusDiv.innerHTML = '<div class="alert alert-info">Starting simulation...</div>';
+                    const button = this;
+                    const originalButtonText = button.textContent;
+                    button.disabled = true;
+                    button.textContent = 'Starting...';
+
+
+                    fetch('/api/simulations', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify(payload)
+                    })
+                    .then(response => {
+                        if (!response.ok) {
+                            // Try to parse error from body if possible
+                            return response.json().then(errData => {
+                                throw new Error(errData.message || `HTTP error! status: ${response.status}`);
+                            }).catch(() => { // If error body is not JSON or other issue
+                                throw new Error(`HTTP error! status: ${response.status} - ${response.statusText}`);
+                            });
+                        }
+                        return response.json();
+                    })
+                    .then(data => {
+                        button.disabled = false;
+                        button.textContent = originalButtonText;
+
+                        if (data && Array.isArray(data.simulation_ids) && data.simulation_ids.length > 0) {
+                            let successMsg = `Batch simulation <strong>${data.batch_simulation_id || 'group'}</strong> submitted successfully with ${data.simulation_ids.length} run(s): `;
+                            successMsg += data.simulation_ids.join(', ') + ".";
+                            if (data.message) { // Append backend message if any
+                                successMsg += ` Server: ${data.message}`;
+                            }
+                            simulationStatusDiv.innerHTML = `<div class="alert alert-success">${successMsg} Status: ${data.status || 'pending'}. Refreshing list...</div>`;
+                            fetchAndDisplaySimulations(); // Refresh the list to show new simulations and start polling
+                        } else if (data && data.message) { // Handle cases where simulation_ids might be missing but there's a message
+                            simulationStatusDiv.innerHTML = `<div class="alert alert-danger">Error starting simulation: ${data.message}</div>`;
+                        } else {
+                            simulationStatusDiv.innerHTML = `<div class="alert alert-danger">Error starting simulation: Received an unexpected response from the server.</div>`;
+                        }
+                    })
+                    .catch(error => {
+                        button.disabled = false;
+                        button.textContent = originalButtonText;
+                        console.error('Error starting simulation:', error);
+                        simulationStatusDiv.innerHTML = `<div class="alert alert-danger">Error starting simulation: ${error.message}</div>`;
+                    });
+                });
+            }
+
+            // --- Simulation Polling Functions ---
+            function startPollingForSimulation(simulationId) {
+                if (activePolls[simulationId]) {
+                    console.log(`Polling already active for simulation ${simulationId}`);
+                    return;
+                }
+                console.log(`Starting polling for simulation ${simulationId}`);
+                activePolls[simulationId] = setInterval(() => {
+                    checkSimulationStatus(simulationId);
+                }, 5000); // Poll every 5 seconds
+            }
+
+            function stopPollingForSimulation(simulationId) {
+                if (activePolls[simulationId]) {
+                    console.log(`Stopping polling for simulation ${simulationId}`);
+                    clearInterval(activePolls[simulationId]);
+                    delete activePolls[simulationId];
+                }
+            }
+
+            function checkSimulationStatus(simulationId) {
+                console.log(`Checking status for simulation ${simulationId}`);
+                fetch(`/api/simulations/${simulationId}/status`)
+                    .then(response => {
+                        if (!response.ok) {
+                            throw new Error(`HTTP error! status: ${response.status}`);
+                        }
+                        return response.json();
+                    })
+                    .then(data => {
+                        const simItemElement = document.getElementById(`sim-item-${simulationId}`);
+                        if (simItemElement) {
+                            const statusElement = simItemElement.querySelector(`.sim-status-${simulationId}`);
+                            if (statusElement) {
+                                statusElement.textContent = data.status;
+                            }
+
+                            // Optionally update other parts of the row, e.g., end time or results link
+                            const stopButton = simItemElement.querySelector(`.stop-simulation-btn[data-sim-id="${simulationId}"]`);
+                            const actionsCell = simItemElement.cells[5]; // Assuming actions cell is the 6th cell (index 5)
+ 
+                            if (data.status === "completed" || data.status === "error" || data.status === "cancelled" || data.status === "stopping_requested") {
+                                stopPollingForSimulation(simulationId);
+                                if (stopButton) {
+                                    stopButton.style.display = 'none';
+                                }
+
+                                if (data.status === "completed") {
+                                    // Ensure "View Results" button is present and enabled
+                                    let viewResultsButton = actionsCell.querySelector(`.view-results-btn[data-sim-id="${simulationId}"]`);
+                                    if (!viewResultsButton) {
+                                        actionsCell.innerHTML = ''; // Clear previous actions
+                                        viewResultsButton = document.createElement('button');
+                                        viewResultsButton.className = 'btn btn-info btn-sm view-results-btn';
+                                        viewResultsButton.dataset.simId = simulationId;
+                                        viewResultsButton.textContent = 'View Results';
+                                        actionsCell.appendChild(viewResultsButton);
+                                    }
+                                    viewResultsButton.disabled = false;
+                                    viewResultsButton.style.display = 'inline-block';
+                                } else if (actionsCell.querySelector('.view-results-btn')) {
+                                    // If not completed, but view results button might exist from a previous state, remove it or hide
+                                   // For now, if it's error/cancelled, we might not want 'View Results'
+                                   // actionsCell.innerHTML = 'N/A'; // Or specific message
+                                }
+
+
+                                if (data.status === "error" && data.error_message) {
+                                    // Optionally display error in actions cell or status
+                                    if(actionsCell && (data.status === "error" || data.status === "cancelled")) actionsCell.textContent = data.status;
+                                }
+                                const endTimeCell = simItemElement.cells[4];
+                                if (endTimeCell && data.end_time) {
+                                    endTimeCell.textContent = new Date(data.end_time).toLocaleString();
+                                }
+                            } else if (data.status === "pending" || data.status === "running") {
+                                if (stopButton) {
+                                    stopButton.style.display = 'inline-block';
+                                    stopButton.disabled = false;
+                                }
+                                // Hide View Results button if it exists and status is not completed
+                                const viewResultsButton = actionsCell.querySelector(`.view-results-btn[data-sim-id="${simulationId}"]`);
+                                if (viewResultsButton) {
+                                    viewResultsButton.style.display = 'none';
+                                }
+                            }
+                        }
+                    })
+                    .catch(error => {
+                        console.error(`Error checking status for simulation ${simulationId}:`, error);
+                        // Optionally stop polling on error or handle specific errors
+                        // stopPollingForSimulation(simulationId);
+                    });
+            }
+
+            let allSimulationsData = []; // Store all fetched simulations
+            let currentSortColumn = null;
+            let currentSortDirection = 'asc';
+
+            function fetchAndDisplaySimulations() {
+                const simulationsListContainer = document.getElementById('simulationsListContainer');
+                simulationsListContainer.innerHTML = '<p class="text-muted">Loading simulations...</p>';
+
+                fetch('/api/simulations')
+                    .then(response => {
+                        if (!response.ok) {
+                            throw new Error(`HTTP error! status: ${response.status}`);
+                        }
+                        return response.json();
+                    })
+                    .then(data => {
+                        if (Array.isArray(data)) {
+                            allSimulationsData = data;
+                        } else if (data && data.simulations && Array.isArray(data.simulations)) {
+                            allSimulationsData = data.simulations;
+                        } else {
+                            allSimulationsData = [];
+                        }
+                        renderSimulationsTable(getFilteredAndSortedSimulations());
+                    })
+                    .catch(error => {
+                        console.error('Error fetching simulations:', error);
+                        simulationsListContainer.innerHTML = `<div class="alert alert-danger">Error fetching simulations: ${error.message}</div>`;
+                        allSimulationsData = []; // Clear data on error
+                        renderSimulationsTable([]); // Render empty table
+                    });
+            }
+
+            function getSortIndicator(columnKey) {
+                if (currentSortColumn === columnKey) {
+                    return currentSortDirection === 'asc' ? ' ▲' : ' ▼';
+                }
+                return '';
+            }
+
+            function renderSimulationsTable(simulationsToDisplay) {
+                const simulationsListContainer = document.getElementById('simulationsListContainer');
+                simulationsListContainer.innerHTML = ''; // Clear previous content
+
+                if (simulationsToDisplay.length > 0) {
+                    const table = document.createElement('table');
+                    table.className = 'table table-striped table-sm';
+                    
+                    const thead = document.createElement('thead');
+                    thead.innerHTML = `
+                        <tr>
+                            <th data-sort-key="id" style="cursor: pointer;">ID${getSortIndicator('id')}</th>
+                            <th>Parameters</th> {/* Not sortable for now */}
+                            <th data-sort-key="status" style="cursor: pointer;">Status${getSortIndicator('status')}</th>
+                            <th data-sort-key="score" style="cursor: pointer;">Score${getSortIndicator('score')}</th>
+                            <th data-sort-key="coverage_ratio" style="cursor: pointer;">Coverage Ratio${getSortIndicator('coverage_ratio')}</th>
+                            <th data-sort-key="start_time" style="cursor: pointer;">Start Time${getSortIndicator('start_time')}</th>
+                            <th data-sort-key="end_time" style="cursor: pointer;">End Time${getSortIndicator('end_time')}</th>
+                            <th>Actions</th>
+                        </tr>
+                    `;
+                    table.appendChild(thead);
+
+                    // Add event listeners to sortable headers
+                    thead.querySelectorAll('th[data-sort-key]').forEach(th => {
+                        th.addEventListener('click', function() {
+                            const sortKey = this.dataset.sortKey;
+                            if (currentSortColumn === sortKey) {
+                                currentSortDirection = currentSortDirection === 'asc' ? 'desc' : 'asc';
+                            } else {
+                                currentSortColumn = sortKey;
+                                currentSortDirection = 'asc';
+                            }
+                            renderSimulationsTable(getFilteredAndSortedSimulations());
+                        });
+                    });
+
+                    const tbody = document.createElement('tbody');
+                    simulationsToDisplay.forEach(sim => {
+                        const row = tbody.insertRow();
+                        row.id = `sim-item-${sim.id}`;
+
+                        row.insertCell().textContent = sim.id;
+                        
+                        const paramsCell = row.insertCell();
+                        const paramsPre = document.createElement('pre');
+                        paramsPre.style.maxHeight = '100px';
+                        paramsPre.style.overflowY = 'auto';
+                        paramsPre.style.fontSize = '0.8em';
+                        paramsPre.textContent = JSON.stringify(sim.parameters, null, 2);
+                        paramsCell.appendChild(paramsPre);
+                        
+                        const statusCell = row.insertCell();
+                        const statusSpan = document.createElement('span');
+                        statusSpan.className = `sim-status-${sim.id}`;
+                        statusSpan.textContent = sim.status;
+                        statusCell.appendChild(statusSpan);
+
+                        const scoreCell = row.insertCell();
+                        scoreCell.textContent = (sim.score !== null && sim.score !== undefined) ? parseFloat(sim.score).toFixed(2) : 'N/A';
+
+                        const coverageCell = row.insertCell();
+                        if (sim.coverage_ratio !== null && sim.coverage_ratio !== undefined && !isNaN(parseFloat(sim.coverage_ratio))) {
+                            coverageCell.textContent = (parseFloat(sim.coverage_ratio) * 100).toFixed(2) + '%';
+                        } else {
+                            coverageCell.textContent = 'N/A';
+                        }
+                        
+                        row.insertCell().textContent = sim.start_time ? new Date(sim.start_time).toLocaleString() : 'N/A';
+                        row.insertCell().textContent = sim.end_time ? new Date(sim.end_time).toLocaleString() : 'N/A';
+                        
+                        const actionsCell = row.insertCell();
+                        if (sim.status === "pending" || sim.status === "running") {
+                            const stopButton = document.createElement('button');
+                            stopButton.className = 'btn btn-danger btn-sm stop-simulation-btn';
+                            stopButton.dataset.simId = sim.id;
+                            stopButton.textContent = 'Stop';
+                            actionsCell.appendChild(stopButton);
+                        } else if (sim.status === "stopping_requested") {
+                            const stopButton = document.createElement('button');
+                            stopButton.className = 'btn btn-warning btn-sm';
+                            stopButton.dataset.simId = sim.id;
+                            stopButton.textContent = 'Stopping...';
+                            stopButton.disabled = true;
+                            actionsCell.appendChild(stopButton);
+                        } else if (sim.status === "completed") {
+                            const viewResultsButton = document.createElement('button');
+                            viewResultsButton.className = 'btn btn-info btn-sm view-results-btn';
+                            viewResultsButton.dataset.simId = sim.id;
+                            viewResultsButton.textContent = 'View Results';
+                            actionsCell.appendChild(viewResultsButton);
+                        }
+                         else {
+                            actionsCell.textContent = 'N/A';
+                        }
+
+                        // Polling logic (remains the same, but ensure it's called if needed)
+                        if ((sim.status === "pending" || sim.status === "running" || sim.status === "stopping_requested") && !activePolls[sim.id]) {
+                            startPollingForSimulation(sim.id);
+                        } else if ((sim.status === "completed" || sim.status === "error" || sim.status === "cancelled") && activePolls[sim.id]) {
+                            stopPollingForSimulation(sim.id);
+                        }
+                    });
+                    table.appendChild(tbody);
+                    simulationsListContainer.appendChild(table);
+                } else {
+                    simulationsListContainer.innerHTML = '<p class="text-muted">No simulations match the current filters.</p>';
+                }
+            }
+
+            function getFilteredAndSortedSimulations() {
+                let filteredSimulations = [...allSimulationsData];
+
+                // Apply Filters
+                const filterId = document.getElementById('filterSimId').value.toLowerCase();
+                const filterStatus = document.getElementById('filterSimStatus').value;
+                const filterMinScore = parseFloat(document.getElementById('filterMinScore').value);
+                const filterMaxScore = parseFloat(document.getElementById('filterMaxScore').value);
+
+                if (filterId) {
+                    filteredSimulations = filteredSimulations.filter(sim => String(sim.id).toLowerCase().includes(filterId));
+                }
+                if (filterStatus) {
+                    filteredSimulations = filteredSimulations.filter(sim => sim.status === filterStatus);
+                }
+                if (!isNaN(filterMinScore)) {
+                    filteredSimulations = filteredSimulations.filter(sim => sim.score !== null && sim.score >= filterMinScore);
+                }
+                if (!isNaN(filterMaxScore)) {
+                    filteredSimulations = filteredSimulations.filter(sim => sim.score !== null && sim.score <= filterMaxScore);
+                }
+
+                // Apply Sorting
+                if (currentSortColumn) {
+                    filteredSimulations.sort((a, b) => {
+                        let valA = a[currentSortColumn];
+                        let valB = b[currentSortColumn];
+
+                        // Handle numeric and date sorting
+                        if (currentSortColumn === 'score' || currentSortColumn === 'coverage_ratio') {
+                            valA = (valA === null || valA === undefined || isNaN(parseFloat(valA))) ? -Infinity : parseFloat(valA);
+                            valB = (valB === null || valB === undefined || isNaN(parseFloat(valB))) ? -Infinity : parseFloat(valB);
+                        } else if (currentSortColumn === 'start_time' || currentSortColumn === 'end_time') {
+                            valA = valA ? new Date(valA).getTime() : 0;
+                            valB = valB ? new Date(valB).getTime() : 0;
+                        } else { // String sorting (ID, Status)
+                            valA = String(valA || '').toLowerCase();
+                            valB = String(valB || '').toLowerCase();
+                        }
+
+                        if (valA < valB) {
+                            return currentSortDirection === 'asc' ? -1 : 1;
+                        }
+                        if (valA > valB) {
+                            return currentSortDirection === 'asc' ? 1 : -1;
+                        }
+                        return 0;
+                    });
+                }
+                return filteredSimulations;
+            }
+            
+            document.getElementById('applySimFiltersBtn').addEventListener('click', function() {
+                renderSimulationsTable(getFilteredAndSortedSimulations());
+            });
+
+            document.getElementById('clearSimFiltersBtn').addEventListener('click', function() {
+                document.getElementById('filterSimId').value = '';
+                document.getElementById('filterSimStatus').value = '';
+                document.getElementById('filterMinScore').value = '';
+                document.getElementById('filterMaxScore').value = '';
+                currentSortColumn = null; // Reset sort as well
+                currentSortDirection = 'asc';
+                renderSimulationsTable(getFilteredAndSortedSimulations());
+            });
+
+
+            const refreshSimulationsBtn = document.getElementById('refreshSimulationsBtn');
+            if (refreshSimulationsBtn) {
+                refreshSimulationsBtn.addEventListener('click', fetchAndDisplaySimulations);
+            }
+
+            // const simulationTab = document.getElementById('simulation-tab'); // Already defined above
+            // if (simulationTab) { // Event listener already attached above
+            //     simulationTab.addEventListener('shown.bs.tab', function (event) {
+            //         console.log('Simulation tab shown, fetching simulations.');
+            //         fetchAndDisplaySimulations();
+            //     });
+            // }
+
+            // Event listener for stop buttons (using event delegation)
+            const simulationsListContainer = document.getElementById('simulationsListContainer');
+            const simulationResultsModalElement = document.getElementById('simulationResultsModal');
+            const simulationResultsContent = document.getElementById('simulationResultsContent');
+            let simulationResultsModal = null;
+            if (simulationResultsModalElement) {
+                simulationResultsModal = new bootstrap.Modal(simulationResultsModalElement);
+            }
+
+            if (simulationsListContainer) {
+                simulationsListContainer.addEventListener('click', function(event) {
+                    if (event.target.classList.contains('stop-simulation-btn')) {
+                        const button = event.target;
+                        const simulationId = button.dataset.simId;
+                        
+                        if (!simulationId) {
+                            console.error('Simulation ID not found on stop button.');
+                            return;
+                        }
+
+                        console.log(`Requesting stop for simulation ID: ${simulationId}`);
+                        button.textContent = 'Stopping...';
+                        button.disabled = true;
+                        button.classList.remove('btn-danger');
+                        button.classList.add('btn-warning');
+
+                        fetch(`/api/simulations/${simulationId}/stop`, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                            }
+                        })
+                        .then(response => {
+                            if (!response.ok) {
+                                return response.json().then(errData => {
+                                    throw new Error(errData.message || `HTTP error! status: ${response.status}`);
+                                }).catch(() => {
+                                    throw new Error(`HTTP error! status: ${response.status}`);
+                                });
+                            }
+                            return response.json();
+                        })
+                        .then(data => {
+                            console.log(`Stop request successful for simulation ${simulationId}:`, data);
+                            const simItemElement = document.getElementById(`sim-item-${simulationId}`);
+                            if (simItemElement) {
+                                const statusElement = simItemElement.querySelector(`.sim-status-${simulationId}`);
+                                if (statusElement) {
+                                    statusElement.textContent = data.status || "stopping_requested";
+                                }
+                            }
+                            button.disabled = true;
+                        })
+                        .catch(error => {
+                            console.error(`Error stopping simulation ${simulationId}:`, error);
+                            alert(`Failed to stop simulation ${simulationId}: ${error.message}`);
+                            button.textContent = 'Stop';
+                            button.disabled = false;
+                            button.classList.remove('btn-warning');
+                            button.classList.add('btn-danger');
+                        });
+                    } else if (event.target.classList.contains('view-results-btn')) {
+                        const button = event.target;
+                        const simulationId = button.dataset.simId;
+
+                        if (!simulationId) {
+                            console.error('Simulation ID not found on view results button.');
+                            return;
+                        }
+                        
+                        simulationResultsContent.innerHTML = '<p class="text-center">Loading results...</p>';
+                        if (simulationResultsModal) simulationResultsModal.show();
+
+                        fetch(`/api/simulations/${simulationId}/results`)
+                            .then(response => {
+                                if (!response.ok) {
+                                    return response.json().then(errData => {
+                                        throw new Error(errData.message || `HTTP error! status: ${response.status}`);
+                                    }).catch(() => {
+                                        throw new Error(`HTTP error! status: ${response.status}`);
+                                    });
+                                }
+                                return response.json();
+                            })
+                            .then(data => {
+                                console.log(JSON.stringify(data, null, 2)); // Added for debugging
+                                if (!data || typeof data.status === 'undefined') {
+                                    simulationResultsContent.innerHTML = `<div class="alert alert-danger">Failed to load results: Server response was malformed or missing essential status information.</div>`;
+                                } else {
+                                    // Data is present and data.status is defined, proceed to render.
+                                    // This allows rendering even if data.status is not strictly 'success',
+                                    // as per the requirement that "known good" data should be displayed.
+                                    simulationResultsContent.innerHTML = ''; // Clear loading/previous content
+
+                                    const parameters = data.parameters;
+                                    const metrics = data.metrics;
+                                    const results = data.results; // Used for file paths if nested
+
+                                    // Display Parameters
+                                    if (parameters && typeof parameters === 'object' && Object.keys(parameters).length > 0) {
+                                        const paramsHeading = document.createElement('h6');
+                                        paramsHeading.textContent = 'Parameters Used:';
+                                        simulationResultsContent.appendChild(paramsHeading);
+
+                                        const paramsList = document.createElement('div');
+                                        Object.entries(parameters).forEach(([key, value]) => {
+                                            const p = document.createElement('p');
+                                            const strong = document.createElement('strong');
+                                            strong.textContent = `${key}: `;
+                                            p.appendChild(strong);
+                                            let paramDisplayValue;
+                                            if (value === null || value === undefined) {
+                                                paramDisplayValue = 'N/A';
+                                            } else if (Array.isArray(value)) {
+                                                paramDisplayValue = value.length > 0 ? `[${value.join(', ')}]` : '[N/A - empty list]';
+                                            } else {
+                                                paramDisplayValue = value;
+                                            }
+                                            p.appendChild(document.createTextNode(paramDisplayValue));
+                                            paramsList.appendChild(p);
+                                        });
+                                        simulationResultsContent.appendChild(paramsList);
+                                        simulationResultsContent.appendChild(document.createElement('hr'));
+                                    } else if (parameters === null || (typeof parameters === 'object' && Object.keys(parameters).length === 0)) {
+                                        // Optionally indicate that parameters were empty or null if desired
+                                    }
+
+                                    // Display Metrics
+                                    if (metrics && typeof metrics === 'object' && Object.keys(metrics).length > 0) {
+                                        const metricsHeading = document.createElement('h6');
+                                        metricsHeading.textContent = 'Key Metrics:';
+                                        simulationResultsContent.appendChild(metricsHeading);
+
+                                        const metricsList = document.createElement('div');
+                                        Object.entries(metrics).forEach(([key, value]) => {
+                                            const p = document.createElement('p');
+                                            const strong = document.createElement('strong');
+                                            strong.textContent = `${key}: `;
+                                            p.appendChild(strong);
+                                            let metricDisplayValue;
+                                            if (value === null || value === undefined) {
+                                                metricDisplayValue = 'N/A';
+                                            } else if (key === 'coverage_ratio') {
+                                                metricDisplayValue = isNaN(parseFloat(value)) ? 'N/A' : (parseFloat(value) * 100).toFixed(2) + '%';
+                                            } else if (key === 'shoulder_balance_metric') {
+                                                metricDisplayValue = isNaN(parseFloat(value)) ? 'N/A' : parseFloat(value).toFixed(2);
+                                            } else if (Array.isArray(value)) {
+                                                metricDisplayValue = value.length > 0 ? value.map(item => String(item)).join('; ') : 'N/A (empty list)';
+                                            } else {
+                                                metricDisplayValue = String(value);
+                                            }
+                                            p.appendChild(document.createTextNode(metricDisplayValue));
+                                            metricsList.appendChild(p);
+                                        });
+                                        
+                                        // Display Score if available
+                                        if (data.score !== null && data.score !== undefined) {
+                                            const scoreP = document.createElement('p');
+                                            const scoreStrong = document.createElement('strong');
+                                            scoreStrong.textContent = 'Overall Score: ';
+                                            scoreP.appendChild(scoreStrong);
+                                            let scoreDisplayValue = 'N/A';
+                                            if (!isNaN(parseFloat(data.score))) {
+                                                scoreDisplayValue = parseFloat(data.score).toFixed(2);
+                                            }
+                                            scoreP.appendChild(document.createTextNode(scoreDisplayValue));
+                                            metricsList.appendChild(scoreP);
+                                        }
+
+                                        simulationResultsContent.appendChild(metricsList);
+                                        simulationResultsContent.appendChild(document.createElement('hr'));
+                                    } else if (metrics === null || (typeof metrics === 'object' && Object.keys(metrics).length === 0)) {
+                                        // Optionally indicate that metrics were empty or null
+                                    }
+
+                                    // Display File Paths
+                                    const filesHeading = document.createElement('h6');
+                                    filesHeading.textContent = 'Result Files:';
+                                    simulationResultsContent.appendChild(filesHeading);
+                                    
+                                    const filesDiv = document.createElement('div');
+                                    let filesFound = false;
+
+                                    if (results && typeof results === 'object') { // Check if 'results' object exists and is an object
+                                        const createFileEntry = (label, pathValue) => {
+                                            const p = document.createElement('p');
+                                            const strong = document.createElement('strong');
+                                            strong.textContent = `${label}: `;
+                                            p.appendChild(strong);
+                                            if (pathValue) {
+                                                p.appendChild(document.createTextNode(pathValue));
+                                            } else {
+                                                p.appendChild(document.createTextNode('N/A'));
+                                            }
+                                            filesDiv.appendChild(p);
+                                            if (pathValue) filesFound = true;
+                                        };
+                                        
+                                        const createHtmlReportLink = (label, pathValue) => {
+                                            const p = document.createElement('p');
+                                            const strong = document.createElement('strong');
+                                            strong.textContent = `${label}: `;
+                                            p.appendChild(strong);
+                                            if (pathValue) {
+                                                const link = document.createElement('a');
+                                                let htmlPath = pathValue || ""; // Ensure pathValue is not null/undefined
+                                                link.href = "/" + htmlPath;
+                                                link.textContent = "View Report";
+                                                link.target = "_blank";
+                                                link.className = 'btn btn-sm btn-outline-info';
+                                                p.appendChild(link);
+                                                filesFound = true;
+                                            } else {
+                                                p.appendChild(document.createTextNode('N/A'));
+                                            }
+                                            filesDiv.appendChild(p);
+                                        };
+
+                                        createFileEntry('Schedule', results.result_schedule_path);
+                                        createFileEntry('Gap Analysis', results.result_gap_path);
+                                        createFileEntry('Metrics File', results.result_metrics_path);
+                                        createHtmlReportLink('HTML Report', results.result_html_path);
+                                    }
+                                    
+                                    if (!filesFound) { // This block will only run if results object was missing or all its paths were null/undefined
+                                        const createFileEntryFallback = (label, pathValue) => {
+                                            if (pathValue) { // Only create if pathValue exists at top level
+                                                const p = document.createElement('p');
+                                                const strong = document.createElement('strong');
+                                                strong.textContent = `${label}: `;
+                                                p.appendChild(strong);
+                                                p.appendChild(document.createTextNode(pathValue));
+                                                filesDiv.appendChild(p);
+                                                filesFound = true;
+                                            }
+                                        };
+                                        const createHtmlReportLinkFallback = (label, pathValue) => {
+                                            if (pathValue) { // Only create if pathValue exists at top level
+                                                const p = document.createElement('p');
+                                                const strong = document.createElement('strong');
+                                                strong.textContent = `${label}: `;
+                                                p.appendChild(strong);
+                                                const link = document.createElement('a');
+                                                let htmlPath = pathValue || ""; // Ensure pathValue is not null/undefined
+                                                link.href = "/" + htmlPath;
+                                                link.textContent = "View Report";
+                                                link.target = "_blank";
+                                                link.className = 'btn btn-sm btn-outline-info';
+                                                p.appendChild(link);
+                                                filesDiv.appendChild(p);
+                                                filesFound = true;
+                                            }
+                                        };
+
+                                        createFileEntryFallback('Schedule', data.result_schedule_path);
+                                        createFileEntryFallback('Gap Analysis', data.result_gap_path);
+                                        createFileEntryFallback('Metrics File', data.result_metrics_path);
+                                        createHtmlReportLinkFallback('HTML Report', data.result_html_path);
+                                    }
+
+                                    if (!filesFound) {
+                                        const p = document.createElement('p');
+                                        p.textContent = 'No file paths available.';
+                                        filesDiv.appendChild(p);
+                                    }
+                                    simulationResultsContent.appendChild(filesDiv);
+
+                                    // Add "Load this Result into Dashboard" button
+                                    const loadResultBtn = document.createElement('button');
+                                    loadResultBtn.className = 'btn btn-primary mt-3';
+                                    loadResultBtn.textContent = 'Load this Result into Dashboard';
+                                    loadResultBtn.addEventListener('click', function() {
+                                        const schedulePath = (data.results && data.results.result_schedule_path) ? data.results.result_schedule_path : data.result_schedule_path;
+                                        const gapPath = (data.results && data.results.result_gap_path) ? data.results.result_gap_path : data.result_gap_path;
+
+                                        if (schedulePath && gapPath) {
+                                            // Ensure the file paths are just the filenames if the dropdowns expect that,
+                                            // or use full paths if the loadDataBtn handler expects that.
+                                            // For now, assuming paths are directly usable as per instructions.
+                                            // Example: path might be "outputs/sim_id/file.csv"
+                                            
+                                            // Check if options for these paths exist, if not, create them.
+                                            // This makes the UI consistent if the user re-opens the dropdown.
+                                            const scheduleFileSelect = document.getElementById('scheduleFile');
+                                            const gapFileSelect = document.getElementById('gapFile');
+
+                                            if (!Array.from(scheduleFileSelect.options).some(opt => opt.value === schedulePath)) {
+                                                const scheduleOption = new Option(schedulePath.split('/').pop(), schedulePath, false, true); // text, value, defaultSelected, selected
+                                                scheduleFileSelect.add(scheduleOption, 0); // Add to top
+                                            }
+                                            scheduleFileSelect.value = schedulePath;
+
+                                            if (!Array.from(gapFileSelect.options).some(opt => opt.value === gapPath)) {
+                                                const gapOption = new Option(gapPath.split('/').pop(), gapPath, false, true);
+                                                gapFileSelect.add(gapOption, 0); // Add to top
+                                            }
+                                            gapFileSelect.value = gapPath;
+                                            
+                                            document.getElementById('loadDataBtn').click();
+                                            if (simulationResultsModal) {
+                                                simulationResultsModal.hide();
+                                            }
+                                        } else {
+                                            alert('Could not find schedule or gap file paths for this result.');
+                                        }
+                                    });
+                                    simulationResultsContent.appendChild(loadResultBtn);
+                                    
+                                    // If data.status was not 'success' but we rendered data,
+                                    // we might still want to show data.message if it exists.
+                                    if (data.status !== 'success' && data.message) {
+                                        const messageDiv = document.createElement('div');
+                                        messageDiv.className = 'alert alert-info mt-3';
+                                        messageDiv.textContent = `Server message: ${data.message}`;
+                                        // Prepend this message to the results content, so it's visible
+                                        simulationResultsContent.insertBefore(messageDiv, simulationResultsContent.firstChild);
+                                    }
+                                 }
+                            })
+                            .catch(error => {
+                                console.error(`Error fetching results for simulation ${simulationId}:`, error);
+                                simulationResultsContent.innerHTML = `<div class="alert alert-danger">Error fetching results: ${error.message}</div>`;
+                            });
+                    }
+                });
+            }
+            // --- End Simulation Tab Logic ---
+
+            // Stop All Simulations Button Click
+            const stopAllSimulationsBtn = document.getElementById('stopAllSimulationsBtn');
+            if (stopAllSimulationsBtn) {
+                stopAllSimulationsBtn.addEventListener('click', function() {
+                    if (!confirm('Are you sure you want to attempt to stop all active and pending simulations?')) {
+                        return;
+                    }
+
+                    const button = this;
+                    const originalText = button.textContent;
+                    button.disabled = true;
+                    button.textContent = 'Stopping All...';
+                    
+                    fetch('/api/simulations/stop_all', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        }
+                    })
+                    .then(response => {
+                        if (!response.ok) {
+                            return response.json().then(errData => {
+                                throw new Error(errData.message || `HTTP error! status: ${response.status}`);
+                            }).catch(() => {
+                                throw new Error(`HTTP error! status: ${response.status}`);
+                            });
+                        }
+                        return response.json();
+                    })
+                    .then(data => {
+                        button.disabled = false;
+                        button.textContent = originalText;
+                        alert(data.message || 'Stop all signal sent.');
+                        // Optionally refresh the simulations list
+                        fetchAndDisplaySimulations();
+                    })
+                    .catch(error => {
+                        button.disabled = false;
+                        button.textContent = originalText;
+                        console.error('Error stopping all simulations:', error);
+                        alert('Error stopping all simulations: ' + error.message);
+                    });
+                });
+            }
+
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+{
+    "scenario_name": "test_smoothing_scenario",
+    "description": null,
+    "status": "ERROR",
+    "results": {},
+    "error_message": "Error: File not found at rebuild_src/idp_forecast.csv"
+}

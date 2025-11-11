@@ -1,0 +1,7 @@
+{
+    "scenario_name": "IDP_Enhanced_Solver_Demo",
+    "description": "Demonstration of enhanced CP-SAT solver with PrioritizeCoverageThenSmooth strategy using IDP forecast data",
+    "status": "ERROR",
+    "results": {},
+    "error_message": "Error: File not found at rebuild_src/start_times.csv"
+}

@@ -1,0 +1,86 @@
+{
+    "constants": {
+        "shift_length": 480,
+        "max_shifts_per_day": 1,
+        "min_staff_per_shift": 1,
+        "operational_start_time_minutes": 360,
+        "operational_end_time_minutes": 1320,
+        "min_staff_per_interval": 1
+    },
+    "pattern_distribution": {
+        "use_dynamic_weights": true,
+        "default_pattern_weights": {
+            "morning": 0.3,
+            "afternoon": 0.4,
+            "night": 0.3
+        }
+    },
+    "demand_analysis": {
+        "forecast_horizon_days": 7,
+        "demand_smoothing_factor": 0.5
+    },
+    "shift_scoring": {
+        "preference_score_weight": 0.5,
+        "cost_score_weight": 0.5
+    },
+    "optimization": {
+        "iterations": 80,
+        "solver_timeout_seconds": 300,
+        "objective_function": "minimize_understaffing",
+        "solver_time_limit_sec": 30
+    },
+    "additional_parameters": {
+        "hours_of_operation": {
+            "is_24_7": false,
+            "days": {
+                "Monday": {
+                    "start_time": "06:00",
+                    "end_time": "22:00",
+                    "is_operational": true
+                },
+                "Tuesday": {
+                    "start_time": "06:00",
+                    "end_time": "22:00",
+                    "is_operational": true
+                },
+                "Wednesday": {
+                    "start_time": "06:00",
+                    "end_time": "22:00",
+                    "is_operational": true
+                },
+                "Thursday": {
+                    "start_time": "06:00",
+                    "end_time": "22:00",
+                    "is_operational": true
+                },
+                "Friday": {
+                    "start_time": "06:00",
+                    "end_time": "22:00",
+                    "is_operational": true
+                },
+                "Saturday": {
+                    "start_time": "06:00",
+                    "end_time": "22:00",
+                    "is_operational": true
+                },
+                "Sunday": {
+                    "start_time": "06:00",
+                    "end_time": "22:00",
+                    "is_operational": true
+                }
+            }
+        },
+        "team_constraints": {
+            "enforce_team_start_times": false,
+            "default_team_size": 12,
+            "allow_partial_teams": true,
+            "team_start_time_strategy": "demand_based"
+        },
+        "day_off_patterns": {
+            "allow_split_day_offs": false,
+            "split_day_offs_percentage": 0,
+            "allow_one_weekend_day": false,
+            "one_weekend_day_percentage": 0
+        }
+    }
+}

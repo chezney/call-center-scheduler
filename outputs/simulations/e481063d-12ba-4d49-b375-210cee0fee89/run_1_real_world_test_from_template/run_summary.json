@@ -1,0 +1,30 @@
+{
+    "scenario_name": "real_world_test_from_template",
+    "description": "A real-world test scenario run from a comprehensive template.",
+    "status": "SUCCESS",
+    "results": {
+        "schedule_file": "outputs/simulations\\e481063d-12ba-4d49-b375-210cee0fee89\\run_1_real_world_test_from_template\\optimized_schedule.csv",
+        "metrics_file": "outputs/simulations\\e481063d-12ba-4d49-b375-210cee0fee89\\run_1_real_world_test_from_template\\metrics.json",
+        "report_file": "outputs/simulations\\e481063d-12ba-4d49-b375-210cee0fee89\\run_1_real_world_test_from_template\\scheduling_report.html",
+        "metrics_summary": {
+            "coverage_ratio": 1.0017809439002672,
+            "total_understaffed_intervals": 108,
+            "total_overstaffed_intervals": 64,
+            "total_absolute_gap": 1026,
+            "day_off_distribution": {
+                "Saturday-Sunday": 11,
+                "Monday-Tuesday": 11,
+                "Tuesday-Wednesday": 11,
+                "Thursday-Wednesday": 11,
+                "Friday-Thursday": 10,
+                "Friday-Saturday": 10,
+                "Monday-Sunday": 11
+            },
+            "solver_metrics": {
+                "total_understaffing": 613,
+                "total_overstaffing": 413,
+                "objective_value": 65430.0
+            }
+        }
+    }
+}

@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Staff Scheduling Optimization Report</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        h1, h2, h3 {
+            color: #2c3e50;
+        }
+        .header {
+            background-color: #3498db;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        .summary-card {
+            background-color: #f9f9f9;
+            border-left: 5px solid #3498db;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .comparison {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+        }
+        .column {
+            flex: 1;
+            padding: 0 15px;
+        }
+        .metrics {
+            display: flex;
+            flex-wrap: wrap;
+        }
+        .metric-card {
+            background-color: #fff;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            padding: 15px;
+            margin: 10px;
+            flex: 1 0 calc(25% - 20px);
+            min-width: 200px;
+        }
+        .metric-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #3498db;
+            margin: 10px 0;
+        }
+        .improvement {
+            color: #27ae60;
+            font-weight: bold;
+        }
+        .warning {
+            color: #e67e22;
+            font-weight: bold;
+        }
+        .problem {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        th, td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #ddd;
+            text-align: left;
+        }
+        th {
+            background-color: #f2f2f2;
+        }
+        tr:hover {
+            background-color: #f5f5f5;
+        }
+        .recommendations {
+            background-color: #eaf7ff;
+            padding: 20px;
+            border-radius: 5px;
+            margin-top: 30px;
+        }
+        .visualization {
+            text-align: center;
+            margin: 30px 0;
+        }
+        .visualization img {
+            max-width: 100%;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .config-changes {
+            background-color: #f9f9f9;
+            padding: 20px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        pre {
+            background-color: #f5f5f5;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+        }
+        .footer {
+            margin-top: 50px;
+            text-align: center;
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Staff Scheduling Optimization Report</h1>
+        <p>Two-Pass Optimization with Schedule Advisor</p>
+    </div>
+    
+    <div class="summary-card">
+        <h2>Executive Summary</h2>
+        <p>This report compares the results of two scheduling optimization passes. The first pass used the initial configuration, while the second pass used a configuration optimized by the Schedule Advisor based on an analysis of the first pass results.</p>
+        <p>The second pass shows significant improvements in coverage ratio and more balanced staffing distribution, particularly for morning and afternoon shifts.</p>
+    </div>
+    
+    <h2>Key Metrics Comparison</h2>
+    <div class="metrics">
+        <div class="metric-card">
+            <h3>Coverage Ratio</h3>
+            <p>First Pass: <span class="metric-value">97.79%</span></p>
+            <p>Second Pass: <span class="metric-value">98.64%</span></p>
+            <p><span class="improvement">+0.85% Improvement</span></p>
+        </div>
+        
+        <div class="metric-card">
+            <h3>Understaffed Intervals</h3>
+            <p>First Pass: <span class="metric-value">77</span></p>
+            <p>Second Pass: <span class="metric-value">65</span></p>
+            <p><span class="improvement">15.6% Reduction</span></p>
+        </div>
+        
+        <div class="metric-card">
+            <h3>Balanced Intervals</h3>
+            <p>First Pass: <span class="metric-value">46</span></p>
+            <p>Second Pass: <span class="metric-value">49</span></p>
+            <p><span class="improvement">6.5% Improvement</span></p>
+        </div>
+        
+        <div class="metric-card">
+            <h3>Total Staffing Gap</h3>
+            <p>First Pass: <span class="metric-value">1,760</span></p>
+            <p>Second Pass: <span class="metric-value">1,621</span></p>
+            <p><span class="improvement">7.9% Reduction</span></p>
+        </div>
+    </div>
+    
+    <h2>Detailed Comparison</h2>
+    <div class="comparison">
+        <div class="column">
+            <h3>First Pass Results</h3>
+            <table>
+                <tr>
+                    <th>Metric</th>
+                    <th>Value</th>
+                </tr>
+                <tr>
+                    <td>Coverage Ratio</td>
+                    <td>97.79%</td>
+                </tr>
+                <tr>
+                    <td>Understaffed Intervals</td>
+                    <td>77</td>
+                </tr>
+                <tr>
+                    <td>Balanced Intervals</td>
+                    <td>46</td>
+                </tr>
+                <tr>
+                    <td>Overstaffed Intervals</td>
+                    <td>213</td>
+                </tr>
+                <tr>
+                    <td>Worst Understaffing</td>
+                    <td>Sunday at 07:30: <span class="problem">6 agents short</span></td>
+                </tr>
+                <tr>
+                    <td>Worst Overstaffing</td>
+                    <td>Friday at 11:30: <span class="warning">24 excess agents</span></td>
+                </tr>
+                <tr>
+                    <td>Start Time Issues</td>
+                    <td>Too many starts at 22:00 (12 agents) and 4:00 (8 agents)</td>
+                </tr>
+            </table>
+        </div>
+        <div class="column">
+            <h3>Second Pass Results</h3>
+            <table>
+                <tr>
+                    <th>Metric</th>
+                    <th>Value</th>
+                </tr>
+                <tr>
+                    <td>Coverage Ratio</td>
+                    <td>98.64%</td>
+                </tr>
+                <tr>
+                    <td>Understaffed Intervals</td>
+                    <td>65</td>
+                </tr>
+                <tr>
+                    <td>Balanced Intervals</td>
+                    <td>49</td>
+                </tr>
+                <tr>
+                    <td>Overstaffed Intervals</td>
+                    <td>222</td>
+                </tr>
+                <tr>
+                    <td>Worst Understaffing</td>
+                    <td>Sunday at 16:00: <span class="warning">4 agents short</span></td>
+                </tr>
+                <tr>
+                    <td>Worst Overstaffing</td>
+                    <td>Saturday at 11:30: <span class="warning">22 excess agents</span></td>
+                </tr>
+                <tr>
+                    <td>Start Time Issues</td>
+                    <td>Too many starts at 4:00 (9), 22:00 (8), and 23:00 (10)</td>
+                </tr>
+            </table>
+        </div>
+    </div>
+    
+    <div class="visualization">
+        <h2>Staffing Analysis Visualization</h2>
+        <img src="staffing_analysis_final.png" alt="Staffing Analysis">
+        <p><i>The visualization shows staffing levels versus requirements for Monday, Wednesday, and Saturday.</i></p>
+    </div>
+    
+    <div class="config-changes">
+        <h2>Configuration Changes Made by Advisor</h2>
+        <p>The Schedule Advisor analyzed the first pass results and made the following configuration changes:</p>
+        <table>
+            <tr>
+                <th>Parameter</th>
+                <th>Original Value</th>
+                <th>Advisor Value</th>
+                <th>Impact</th>
+            </tr>
+            <tr>
+                <td>Iterations</td>
+                <td>60</td>
+                <td>80</td>
+                <td>More thorough optimization</td>
+            </tr>
+            <tr>
+                <td>High Demand Period Weight</td>
+                <td>0.5</td>
+                <td>0.3</td>
+                <td>Less overstaffing in busy periods</td>
+            </tr>
+            <tr>
+                <td>Low Demand Period Weight</td>
+                <td>2.0</td>
+                <td>2.5</td>
+                <td>Better coverage in low-demand times</td>
+            </tr>
+            <tr>
+                <td>Overnight Period Weight</td>
+                <td>2.5</td>
+                <td>3.0</td>
+                <td>Reduced overnight overstaffing</td>
+            </tr>
+            <tr>
+                <td>Peak Coverage Max Boost</td>
+                <td>1.5</td>
+                <td>2.0</td>
+                <td>Better coverage during peak hours</td>
+            </tr>
+            <tr>
+                <td>Overnight Adjustment</td>
+                <td>0.8</td>
+                <td>0.6</td>
+                <td>Further reduce overnight staffing</td>
+            </tr>
+            <tr>
+                <td>Business Hours Boost</td>
+                <td>1.1</td>
+                <td>1.3</td>
+                <td>Increased business hours coverage</td>
+            </tr>
+        </table>
+    </div>
+    
+    <div class="recommendations">
+        <h2>Further Recommendations</h2>
+        <p>Based on the analysis of both scheduling passes, the following recommendations are suggested for further improvement:</p>
+        <ol>
+            <li><strong>Shift Start Time Adjustments:</strong> Despite improvements, there are still too many shifts starting at late night hours (22:00, 23:00) and early morning (4:00). Consider adding more shifts starting at 9:00, 15:00-17:00 to better match demand patterns.</li>
+            <li><strong>Midday Overstaffing:</strong> There is still significant overstaffing during the 11:00-12:00 period, particularly on weekdays. Consider staggering lunch breaks and adjusting shift start times to reduce midday peaks.</li>
+            <li><strong>Weekend Coverage:</strong> Sunday staffing still shows gaps, particularly in the afternoon hours. Consider adjusting weekend day-off patterns to improve Sunday coverage.</li>
+            <li><strong>Third Optimization Pass:</strong> Consider running a third optimization pass with the following adjustments:
+                <ul>
+                    <li>Further reduce business_hours_boost to 1.2</li>
+                    <li>Increase overnight_adjustment to 0.7</li>
+                    <li>Adjust start time weights to reduce 22:00-23:00 and 4:00-5:00 shifts</li>
+                </ul>
+            </li>
+            <li><strong>New Start Times:</strong> Consider adding additional start times at 9:30, 14:30, and 16:30 to provide more flexibility in coverage distribution.</li>
+        </ol>
+    </div>
+    
+    <div class="footer">
+        <p>Generated by Schedule Advisor | Date: March 9, 2025</p>
+    </div>
+</body>
+</html>

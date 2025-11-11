@@ -1,0 +1,22 @@
+[
+  {
+    "name": "9Hour_Enhanced_Solver_With_Restrictions_Demo",
+    "forecast_data_path": "idp_forecast.csv",
+    "start_times_path": "start_times.csv",
+    "description": "Demonstration of enhanced two-stage solver with 9-hour shifts and dual restrictions (5-day work week + consistent shift patterns) using PrioritizeCoverageThenSmooth strategy",
+    "config_overrides": {
+      "constants.shift_length": 540,
+      "optimization.solver_timeout_seconds": 20,
+      "optimization.optimization_strategy": "PrioritizeCoverageThenSmooth",
+      "optimization.smoothing_penalty_weight": 0.3,
+      "fte.total_fte": 100,
+      "restrictions.work_days_per_week.enabled": true,
+      "restrictions.work_days_per_week.min_days": 5,
+      "restrictions.work_days_per_week.max_days": 5,
+      "restrictions.consistent_shift_pattern.enabled": true,
+      "restrictions.consistent_shift_pattern.enforce_same_start_time": true,
+      "restrictions.consistent_shift_pattern.enforce_same_end_time": true,
+      "restrictions.consistent_shift_pattern.allow_partial_week_patterns": false
+    }
+  }
+]

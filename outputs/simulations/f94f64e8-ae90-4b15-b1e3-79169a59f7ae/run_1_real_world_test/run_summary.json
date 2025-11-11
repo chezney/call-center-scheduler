@@ -1,0 +1,6 @@
+{
+    "scenario_name": "real_world_test",
+    "description": "Real-world test scenario using production data and configuration.",
+    "status": "NO_SOLUTION",
+    "results": {}
+}

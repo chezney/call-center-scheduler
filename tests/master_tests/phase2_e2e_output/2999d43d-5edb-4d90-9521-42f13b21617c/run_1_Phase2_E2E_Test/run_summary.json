@@ -1,0 +1,7 @@
+{
+    "scenario_name": "Phase2_E2E_Test",
+    "description": "End-to-end test scenario for Phase 2 validation",
+    "status": "ERROR",
+    "results": {},
+    "error_message": "Input data validation error at row 0: 2 validation errors for InputForecastRow\nDate\n  Field required [type=missing, input_value={'agent_id': 'Agent_1', '...nday', 'Current_FTE': 1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.11/v/missing\nTime\n  Field required [type=missing, input_value={'agent_id': 'Agent_1', '...nday', 'Current_FTE': 1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.11/v/missing"
+}

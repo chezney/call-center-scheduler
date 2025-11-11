@@ -1,0 +1,44 @@
+{
+    "scenario_name": "real_world_test",
+    "description": "Real-world test scenario using production data and configuration.",
+    "status": "SUCCESS",
+    "results": {
+        "schedule_file": "outputs/simulations\\05e63587-1d36-43b8-8830-f6433aa95b8b\\run_1_real_world_test\\optimized_schedule.csv",
+        "metrics_file": "outputs/simulations\\05e63587-1d36-43b8-8830-f6433aa95b8b\\run_1_real_world_test\\metrics.json",
+        "report_file": "outputs/simulations\\05e63587-1d36-43b8-8830-f6433aa95b8b\\run_1_real_world_test\\scheduling_report.html",
+        "metrics_summary": {
+            "coverage_ratio": 1.101810626298605,
+            "total_understaffed_intervals": 14,
+            "total_overstaffed_intervals": 144,
+            "total_absolute_gap": 730,
+            "day_off_distribution": {
+                "Friday": 2,
+                "": 35,
+                "Sunday": 11,
+                "Wednesday": 3,
+                "Thursday": 3,
+                "Sunday-Thursday": 2,
+                "Saturday": 4,
+                "Friday-Saturday-Sunday": 1,
+                "Sunday-Wednesday": 1,
+                "Saturday-Sunday": 1,
+                "Thursday-Wednesday": 1,
+                "Saturday-Wednesday": 1,
+                "Sunday-Tuesday": 1,
+                "Friday-Saturday-Wednesday": 2,
+                "Friday-Sunday-Tuesday": 1,
+                "Saturday-Thursday": 2,
+                "Tuesday": 1,
+                "Friday-Sunday-Thursday": 1,
+                "Friday-Wednesday": 1,
+                "Friday-Sunday": 1
+            },
+            "solver_metrics": {
+                "total_understaffing": 22,
+                "total_overstaffing": 708,
+                "objective_value": 9280.0,
+                "optimization_strategy": "MinimizePenalties"
+            }
+        }
+    }
+}

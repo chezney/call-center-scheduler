@@ -1,0 +1,81 @@
+{
+    "constants": {
+        "max_shifts_per_day": 1,
+        "min_staff_per_interval": 0,
+        "min_staff_per_shift": 0,
+        "operational_end_time_minutes": 1439,
+        "operational_start_time_minutes": 0,
+        "shift_length": 540,
+        "start_of_week": "Monday"
+    },
+    "pattern_distribution": {
+        "default_pattern_weights": {
+            "afternoon": 0.4,
+            "morning": 0.3,
+            "night": 0.3
+        },
+        "use_dynamic_weights": false
+    },
+    "demand_analysis": {
+        "demand_smoothing_factor": 0.5,
+        "forecast_horizon_days": 7
+    },
+    "shift_scoring": {
+        "cost_score_weight": 0.5,
+        "preference_score_weight": 0.5
+    },
+    "optimization": {
+        "iterations": 80,
+        "objective_function": "minimize_understaffing",
+        "optimization_strategy": "PrioritizeCoverageThenSmooth",
+        "overstaffing_penalty": 0.1,
+        "smoothing_penalty_weight": 0.5,
+        "solver_timeout_seconds": 300
+    },
+    "fte": {
+        "total_fte": 97
+    },
+    "team": {
+        "enable_team_constraints": false,
+        "team_size": 12
+    },
+    "restrictions": {
+        "consecutive_days": {
+            "enabled": false,
+            "max_consecutive_work_days": 5,
+            "min_consecutive_days_off": 1,
+            "type": "consecutive_days"
+        },
+        "consistent_shift_pattern": {
+            "allow_partial_week_patterns": false,
+            "enabled": true,
+            "enforce_same_end_time": true,
+            "enforce_same_start_time": true,
+            "type": "consistent_shift_pattern"
+        },
+        "shift_patterns": {
+            "enabled": false,
+            "forbidden_transitions": [],
+            "min_hours_between_shifts": 8,
+            "type": "shift_patterns"
+        },
+        "weekend_work": {
+            "enabled": false,
+            "max_weekend_days": 1,
+            "type": "weekend_work",
+            "weekend_days": [
+                "Saturday",
+                "Sunday"
+            ]
+        },
+        "work_days_per_week": {
+            "enabled": true,
+            "max_days": 5,
+            "min_days": 5,
+            "type": "work_days_per_week"
+        }
+    },
+    "additional_parameters": {
+        "notes": "Configuration created via web interface - testing via CLI"
+    }
+}

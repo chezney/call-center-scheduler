@@ -1,0 +1,484 @@
+{% extends "base.html" %}
+
+{% block title %}Upload Data - Teleperformance Scheduling{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h1 class="display-6 fw-bold text-primary mb-0">
+            <i class="bi bi-cloud-upload me-3"></i>Upload Data Files
+        </h1>
+        <p class="lead text-muted">Upload your CSV files for scheduling optimization</p>
+    </div>
+</div>
+
+<!-- Upload Instructions -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="alert alert-info">
+            <h6 class="alert-heading"><i class="bi bi-info-circle me-2"></i>File Requirements</h6>
+            <div class="row">
+                <div class="col-md-6">
+                    <h6 class="fw-bold">Forecast File (Required):</h6>
+                    <ul class="mb-0">
+                        <li><strong>Format:</strong> CSV files only (.csv)</li>
+                        <li><strong>Required Columns:</strong> Date, Time, and demand data</li>
+                        <li><strong>Date Format:</strong> YYYY-MM-DD (e.g., 2023-01-01)</li>
+                        <li><strong>Time Format:</strong> HH:MM or H:MM (e.g., 08:00, 14:30)</li>
+                    </ul>
+                </div>
+                <div class="col-md-6">
+                    <h6 class="fw-bold">Start Times File (Optional):</h6>
+                    <ul class="mb-0">
+                        <li><strong>Format:</strong> CSV files only (.csv)</li>
+                        <li><strong>Required Column:</strong> start_time</li>
+                        <li><strong>Time Format:</strong> HH:MM (e.g., 06:00, 07:00)</li>
+                        <li><strong>Purpose:</strong> Define allowed shift start times</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="mt-2">
+                <small><strong>Maximum Size:</strong> 16MB per file</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- File Upload Areas -->
+<div class="row mb-4">
+    <!-- Forecast File Upload -->
+    <div class="col-lg-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-graph-up me-2"></i>Upload Forecast File <span class="badge bg-danger">Required</span></h5>
+            </div>
+            <div class="card-body">
+                <div class="file-upload-area" id="forecastUploadArea">
+                    <i class="bi bi-cloud-upload text-primary" style="font-size: 3rem;"></i>
+                    <h5 class="mt-3 mb-2">Drag & Drop Forecast CSV</h5>
+                    <p class="text-muted mb-3">or click to browse and select</p>
+                    <input type="file" id="forecastFileInput" accept=".csv" style="display: none;">
+                    <button type="button" class="btn btn-primary" onclick="event.stopPropagation(); document.getElementById('forecastFileInput').click()">
+                        <i class="bi bi-folder2-open me-2"></i>Browse Files
+                    </button>
+                </div>
+                
+                <!-- Upload Progress -->
+                <div id="forecastUploadProgress" class="mt-4" style="display: none;">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="fw-bold">Uploading...</span>
+                        <span id="forecastProgressPercent">0%</span>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-bar" id="forecastProgressBar" role="progressbar" style="width: 0%"></div>
+                    </div>
+                </div>
+                
+                <!-- Upload Status -->
+                <div id="forecastUploadStatus" class="mt-3" style="display: none;">
+                    <div class="alert alert-success">
+                        <i class="bi bi-check-circle me-2"></i><strong>Forecast file uploaded successfully!</strong>
+                        <div class="small mt-1" id="forecastFileInfo"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Start Times File Upload -->
+    <div class="col-lg-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-clock me-2"></i>Upload Start Times File <span class="badge bg-secondary">Optional</span></h5>
+            </div>
+            <div class="card-body">
+                <div class="file-upload-area" id="startTimesUploadArea">
+                    <i class="bi bi-cloud-upload text-secondary" style="font-size: 3rem;"></i>
+                    <h5 class="mt-3 mb-2">Drag & Drop Start Times CSV</h5>
+                    <p class="text-muted mb-3">or click to browse and select</p>
+                    <input type="file" id="startTimesFileInput" accept=".csv" style="display: none;">
+                    <button type="button" class="btn btn-outline-secondary" onclick="event.stopPropagation(); document.getElementById('startTimesFileInput').click()">
+                        <i class="bi bi-folder2-open me-2"></i>Browse Files
+                    </button>
+                </div>
+                
+                <!-- Upload Progress -->
+                <div id="startTimesUploadProgress" class="mt-4" style="display: none;">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="fw-bold">Uploading...</span>
+                        <span id="startTimesProgressPercent">0%</span>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-bar" id="startTimesProgressBar" role="progressbar" style="width: 0%"></div>
+                    </div>
+                </div>
+                
+                <!-- Upload Status -->
+                <div id="startTimesUploadStatus" class="mt-3" style="display: none;">
+                    <div class="alert alert-success">
+                        <i class="bi bi-check-circle me-2"></i><strong>Start times file uploaded successfully!</strong>
+                        <div class="small mt-1" id="startTimesFileInfo"></div>
+                    </div>
+                </div>
+                
+                <!-- Default Notice -->
+                <div id="startTimesDefaultNotice" class="mt-3">
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle me-2"></i><strong>Using default start times</strong>
+                        <div class="small mt-1">If no file is uploaded, the system will use default shift patterns.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- File Preview -->
+<div class="row" id="filePreviewSection" style="display: none;">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-file-text me-2"></i>File Preview</h5>
+            </div>
+            <div class="card-body">
+                <!-- File Information -->
+                <div class="row mb-4">
+                    <div class="col-md-3">
+                        <div class="border-start border-success border-3 ps-3">
+                            <div class="fw-bold text-success" id="fileName">-</div>
+                            <small class="text-muted">File Name</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="border-start border-primary border-3 ps-3">
+                            <div class="fw-bold text-primary" id="fileSize">-</div>
+                            <small class="text-muted">File Size</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="border-start border-info border-3 ps-3">
+                            <div class="fw-bold text-info" id="rowCount">-</div>
+                            <small class="text-muted">Total Rows</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="border-start border-warning border-3 ps-3">
+                            <div class="fw-bold text-warning" id="columnCount">-</div>
+                            <small class="text-muted">Columns</small>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Column Information -->
+                <div class="mb-4">
+                    <h6 class="fw-bold">Detected Columns:</h6>
+                    <div id="columnList" class="d-flex flex-wrap gap-2">
+                        <!-- Columns will be populated here -->
+                    </div>
+                </div>
+                
+                <!-- Data Preview Table -->
+                <div class="mb-4">
+                    <h6 class="fw-bold">Data Preview (First 10 Rows):</h6>
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover" id="previewTable">
+                            <thead>
+                                <!-- Headers will be populated here -->
+                            </thead>
+                            <tbody>
+                                <!-- Data will be populated here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <!-- Action Buttons -->
+                <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-success" onclick="proceedToConfiguration()">
+                        <i class="bi bi-check-circle me-2"></i>File Looks Good - Continue
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary" onclick="uploadNewFile()">
+                        <i class="bi bi-arrow-clockwise me-2"></i>Upload Different File
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Sample Data Format -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-table me-2"></i>Sample Data Format</h5>
+            </div>
+            <div class="card-body">
+                <p class="text-muted mb-3">Your CSV file should follow this format:</p>
+                <div class="table-responsive">
+                    <table class="table table-bordered table-sm">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Date</th>
+                                <th>Time</th>
+                                <th>Required</th>
+                                <th>Day</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>2023-01-01</td>
+                                <td>08:00</td>
+                                <td>15</td>
+                                <td>Sunday (optional)</td>
+                            </tr>
+                            <tr>
+                                <td>2023-01-01</td>
+                                <td>09:00</td>
+                                <td>20</td>
+                                <td>Sunday (optional)</td>
+                            </tr>
+                            <tr>
+                                <td>2023-01-01</td>
+                                <td>10:00</td>
+                                <td>25</td>
+                                <td>Sunday (optional)</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="alert alert-light mt-3">
+                    <small>
+                        <strong>Note:</strong> The 'Day' column is optional and will be automatically generated if not present.
+                        The demand column can be named 'Required', 'Demand', 'Value', 'Count', or 'FTE'.
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let uploadedForecastData = null;
+let uploadedStartTimesData = null;
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Setup forecast file upload
+    setupFileUpload('forecast');
+    // Setup start times file upload
+    setupFileUpload('startTimes');
+});
+
+function setupFileUpload(fileType) {
+    const uploadArea = document.getElementById(fileType + 'UploadArea');
+    const fileInput = document.getElementById(fileType + 'FileInput');
+    
+    // Drag and drop functionality
+    uploadArea.addEventListener('dragover', function(e) {
+        e.preventDefault();
+        uploadArea.classList.add('dragover');
+    });
+    
+    uploadArea.addEventListener('dragleave', function(e) {
+        e.preventDefault();
+        uploadArea.classList.remove('dragover');
+    });
+    
+    uploadArea.addEventListener('drop', function(e) {
+        e.preventDefault();
+        uploadArea.classList.remove('dragover');
+        
+        const files = e.dataTransfer.files;
+        if (files.length > 0) {
+            handleFileUpload(files[0], fileType);
+        }
+    });
+    
+    // Click to upload
+    uploadArea.addEventListener('click', function() {
+        fileInput.click();
+    });
+    
+    fileInput.addEventListener('change', function(e) {
+        if (e.target.files.length > 0) {
+            handleFileUpload(e.target.files[0], fileType);
+        }
+    });
+}
+
+function handleFileUpload(file, fileType) {
+    // Validate file type
+    if (!file.name.toLowerCase().endsWith('.csv')) {
+        showAlert('Please select a CSV file.', 'error');
+        return;
+    }
+    
+    // Validate file size (16MB limit)
+    if (file.size > 16 * 1024 * 1024) {
+        showAlert('File size exceeds 16MB limit.', 'error');
+        return;
+    }
+    
+    // Show upload progress
+    showUploadProgress(fileType);
+    
+    // Create FormData and upload
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('file_type', fileType === 'forecast' ? 'forecast' : 'start_times');
+    
+    fetch('/upload_file', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        hideUploadProgress(fileType);
+        
+        if (data.success) {
+            if (fileType === 'forecast') {
+                uploadedForecastData = data;
+                showFilePreview(data);
+            } else {
+                uploadedStartTimesData = data;
+                document.getElementById('startTimesDefaultNotice').style.display = 'none';
+            }
+            
+            showUploadStatus(fileType, data);
+            showAlert(`${fileType === 'forecast' ? 'Forecast' : 'Start times'} file uploaded successfully!`, 'success');
+        } else {
+            showAlert('Upload failed: ' + data.error, 'error');
+        }
+    })
+    .catch(error => {
+        hideUploadProgress(fileType);
+        showAlert('Upload failed: ' + error.message, 'error');
+    });
+}
+
+function showUploadProgress(fileType) {
+    document.getElementById(fileType + 'UploadProgress').style.display = 'block';
+    
+    // Simulate progress (since we can't track real progress easily)
+    let progress = 0;
+    const interval = setInterval(() => {
+        progress += Math.random() * 30;
+        if (progress > 90) progress = 90;
+        
+        document.getElementById(fileType + 'ProgressBar').style.width = progress + '%';
+        document.getElementById(fileType + 'ProgressPercent').textContent = Math.round(progress) + '%';
+        
+        if (progress >= 90) {
+            clearInterval(interval);
+        }
+    }, 200);
+}
+
+function hideUploadProgress(fileType) {
+    document.getElementById(fileType + 'ProgressBar').style.width = '100%';
+    document.getElementById(fileType + 'ProgressPercent').textContent = '100%';
+    
+    setTimeout(() => {
+        document.getElementById(fileType + 'UploadProgress').style.display = 'none';
+        document.getElementById(fileType + 'ProgressBar').style.width = '0%';
+        document.getElementById(fileType + 'ProgressPercent').textContent = '0%';
+    }, 500);
+}
+
+function showUploadStatus(fileType, data) {
+    const statusDiv = document.getElementById(fileType + 'UploadStatus');
+    const infoDiv = document.getElementById(fileType + 'FileInfo');
+    
+    infoDiv.textContent = `${data.original_name} (${data.size_mb} MB, ${data.rows || 'N/A'} rows)`;
+    statusDiv.style.display = 'block';
+}
+
+function showFilePreview(data) {
+    // Update file information
+    document.getElementById('fileName').textContent = data.original_name;
+    document.getElementById('fileSize').textContent = data.size_mb + ' MB';
+    document.getElementById('rowCount').textContent = data.rows || 'N/A';
+    document.getElementById('columnCount').textContent = data.columns ? data.columns.length : 'N/A';
+    
+    // Show columns
+    const columnList = document.getElementById('columnList');
+    columnList.innerHTML = '';
+    if (data.columns) {
+        data.columns.forEach(column => {
+            const badge = document.createElement('span');
+            badge.className = 'badge bg-secondary';
+            badge.textContent = column;
+            columnList.appendChild(badge);
+        });
+    }
+    
+    // Show data preview
+    const table = document.getElementById('previewTable');
+    const thead = table.querySelector('thead');
+    const tbody = table.querySelector('tbody');
+    
+    // Clear existing content
+    thead.innerHTML = '';
+    tbody.innerHTML = '';
+    
+    if (data.preview && data.preview.length > 0) {
+        // Create header row
+        const headerRow = document.createElement('tr');
+        Object.keys(data.preview[0]).forEach(key => {
+            const th = document.createElement('th');
+            th.textContent = key;
+            headerRow.appendChild(th);
+        });
+        thead.appendChild(headerRow);
+        
+        // Create data rows
+        data.preview.forEach(row => {
+            const tr = document.createElement('tr');
+            Object.values(row).forEach(value => {
+                const td = document.createElement('td');
+                td.textContent = value;
+                tr.appendChild(td);
+            });
+            tbody.appendChild(tr);
+        });
+    }
+    
+    // Show preview section
+    document.getElementById('filePreviewSection').style.display = 'block';
+    
+    // Scroll to preview
+    document.getElementById('filePreviewSection').scrollIntoView({ 
+        behavior: 'smooth', 
+        block: 'start' 
+    });
+}
+
+function proceedToConfiguration() {
+    if (uploadedForecastData) {
+        window.location.href = '/configuration';
+    } else {
+        showAlert('No forecast file uploaded. Please upload a forecast file first.', 'error');
+    }
+}
+
+function uploadNewFile() {
+    // Reset the form
+    document.getElementById('forecastFileInput').value = '';
+    document.getElementById('startTimesFileInput').value = '';
+    document.getElementById('filePreviewSection').style.display = 'none';
+    document.getElementById('forecastUploadStatus').style.display = 'none';
+    document.getElementById('startTimesUploadStatus').style.display = 'none';
+    document.getElementById('startTimesDefaultNotice').style.display = 'block';
+    uploadedForecastData = null;
+    uploadedStartTimesData = null;
+    
+    // Scroll back to upload area
+    document.getElementById('forecastUploadArea').scrollIntoView({
+        behavior: 'smooth',
+        block: 'start'
+    });
+}
+</script>
+{% endblock %}

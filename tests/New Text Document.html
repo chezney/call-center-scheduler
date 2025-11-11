@@ -1,0 +1,170 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OptiSchedule - Dashboard</title>
+    <!-- 1. Include Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 2. Include Google Fonts (Inter) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- 3. Configure Tailwind with our custom theme -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'tp-primary': '#001a41',
+                        'tp-accent': '#ff4d4d',
+                        'tp-bg-light': '#f4f5f7',
+                        'tp-text-primary': '#252525',
+                        'tp-text-secondary': '#555555',
+                        'tp-border': '#e0e0e0',
+                        'tp-success': '#28a745',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <!-- 4. Include Heroicons and Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script type="module" src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.esm.js"></script>
+    <script nomodule src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.js"></script>
+</head>
+<body class="bg-tp-bg-light font-sans">
+    <div class="flex h-screen">
+        <!-- Sidebar Navigation -->
+        <nav class="w-64 bg-tp-primary text-white flex flex-col">
+            <div class="p-6 text-2xl font-bold border-b border-white/20">
+                OptiSchedule
+            </div>
+            <ul class="flex-grow">
+                <li class="bg-white/10 border-l-4 border-tp-accent">
+                    <a href="#" class="flex items-center p-4 space-x-3">
+                        <ion-icon name="grid-outline" class="text-2xl"></ion-icon>
+                        <span class="font-semibold">Dashboard</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" class="flex items-center p-4 space-x-3 hover:bg-white/5">
+                        <ion-icon name="calendar-outline" class="text-2xl"></ion-icon>
+                        <span>Schedule</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" class="flex items-center p-4 space-x-3 hover:bg-white/5">
+                        <ion-icon name="options-outline" class="text-2xl"></ion-icon>
+                        <span>Configuration</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" class="flex items-center p-4 space-x-3 hover:bg-white/5">
+                        <ion-icon name="analytics-outline" class="text-2xl"></ion-icon>
+                        <span>Simulations</span>
+                    </a>
+                </li>
+            </ul>
+            <div class="p-4 border-t border-white/20">
+                <p class="text-sm">© 2024 Your Company</p>
+            </div>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 p-8 overflow-y-auto">
+            <header>
+                <h1 class="text-3xl font-bold text-tp-text-primary">Dashboard</h1>
+                <p class="text-tp-text-secondary mt-1">High-level overview of the current schedule.</p>
+            </header>
+
+            <!-- Stat Cards Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 mt-8">
+                <!-- Card 1: Coverage -->
+                <div class="bg-white p-6 rounded-lg shadow-sm border border-tp-border">
+                    <h2 class="text-sm font-medium text-tp-text-secondary">Overall Coverage</h2>
+                    <p class="text-3xl font-bold text-tp-success mt-1">98.7%</p>
+                    <p class="text-xs text-tp-text-secondary mt-1">All intervals meet or exceed demand.</p>
+                </div>
+                <!-- Card 2: Staffing -->
+                <div class="bg-white p-6 rounded-lg shadow-sm border border-tp-border">
+                    <h2 class="text-sm font-medium text-tp-text-secondary">Staffing Variance</h2>
+                     <div class="flex items-baseline space-x-4 mt-1">
+                        <div>
+                            <p class="text-3xl font-bold text-tp-text-primary">124 <span class="text-lg font-medium">hrs</span></p>
+                            <p class="text-xs text-tp-text-secondary">Total Overstaffing</p>
+                        </div>
+                        <div>
+                            <p class="text-3xl font-bold text-tp-accent">12 <span class="text-lg font-medium">hrs</span></p>
+                            <p class="text-xs text-tp-text-secondary">Total Understaffing</p>
+                        </div>
+                    </div>
+                </div>
+                <!-- Card 3: FTE Status -->
+                <div class="bg-white p-6 rounded-lg shadow-sm border border-tp-border">
+                    <h2 class="text-sm font-medium text-tp-text-secondary">FTE Status</h2>
+                    <p class="text-3xl font-bold text-tp-text-primary mt-1">185 / <span class="text-gray-400">200</span></p>
+                    <p class="text-xs text-tp-text-secondary mt-1">Agents assigned in current schedule.</p>
+                </div>
+                <!-- Card 4: Schedule Status -->
+                <div class="bg-white p-6 rounded-lg shadow-sm border border-tp-border flex flex-col justify-between">
+                    <div>
+                      <h2 class="text-sm font-medium text-tp-text-secondary">Current Schedule</h2>
+                      <p class="text-lg font-semibold text-tp-text-primary mt-1">Default_Profile_Q3</p>
+                      <p class="text-xs text-tp-text-secondary mt-1">Generated: 2023-10-27 10:30 AM</p>
+                    </div>
+                    <button class="w-full mt-4 bg-tp-accent text-white font-bold py-2 rounded-md hover:bg-red-500 transition-colors">Re-Optimize</button>
+                </div>
+            </div>
+
+            <!-- Main Chart Panel -->
+            <div class="bg-white p-6 rounded-lg shadow-sm border border-tp-border mt-8">
+                <h2 class="text-lg font-bold text-tp-text-primary">Weekly Gap Analysis</h2>
+                <p class="text-sm text-tp-text-secondary mb-4">Total under-staffed hours by day. Lower is better.</p>
+                <canvas id="gapAnalysisChart"></canvas>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Chart.js data and configuration
+        const ctx = document.getElementById('gapAnalysisChart').getContext('2d');
+        const gapAnalysisChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+                datasets: [{
+                    label: 'Under-staffed Hours',
+                    data: [2, 5.5, 1, 0, 3.5, 0, 0],
+                    backgroundColor: 'rgba(255, 77, 77, 0.6)', // Faded tp-accent
+                    borderColor: 'rgba(255, 77, 77, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'Total Hours'
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
+

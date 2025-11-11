@@ -1,0 +1,254 @@
+/* Teleperformance Scheduling Optimization - Custom Styles */
+
+:root {
+    --tp-primary: #0066cc;
+    --tp-secondary: #004499;
+    --tp-accent: #ff6600;
+    --tp-success: #28a745;
+    --tp-warning: #ffc107;
+    --tp-danger: #dc3545;
+    --tp-light: #f8f9fa;
+    --tp-dark: #343a40;
+}
+
+/* Custom button styles */
+.btn-tp-primary {
+    background-color: var(--tp-primary);
+    border-color: var(--tp-primary);
+    color: white;
+}
+
+.btn-tp-primary:hover {
+    background-color: var(--tp-secondary);
+    border-color: var(--tp-secondary);
+    color: white;
+}
+
+.btn-tp-accent {
+    background-color: var(--tp-accent);
+    border-color: var(--tp-accent);
+    color: white;
+}
+
+.btn-tp-accent:hover {
+    background-color: #e55a00;
+    border-color: #e55a00;
+    color: white;
+}
+
+/* Card enhancements */
+.card-tp {
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    transition: box-shadow 0.3s ease;
+}
+
+.card-tp:hover {
+    box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+}
+
+/* Status indicators */
+.status-indicator {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    margin-right: 8px;
+}
+
+.status-online {
+    background-color: var(--tp-success);
+}
+
+.status-offline {
+    background-color: var(--tp-danger);
+}
+
+.status-warning {
+    background-color: var(--tp-warning);
+}
+
+/* File upload area */
+.upload-area {
+    border: 2px dashed #dee2e6;
+    border-radius: 8px;
+    padding: 2rem;
+    text-align: center;
+    transition: all 0.3s ease;
+    background-color: #f8f9fa;
+}
+
+.upload-area:hover {
+    border-color: var(--tp-primary);
+    background-color: #e3f2fd;
+}
+
+.upload-area.dragover {
+    border-color: var(--tp-accent);
+    background-color: #fff3e0;
+}
+
+/* Progress bars */
+.progress-tp {
+    height: 8px;
+    border-radius: 4px;
+    background-color: #e9ecef;
+}
+
+.progress-bar-tp {
+    background-color: var(--tp-primary);
+    transition: width 0.3s ease;
+}
+
+/* Metrics cards */
+.metric-card {
+    background: linear-gradient(135deg, var(--tp-primary), var(--tp-secondary));
+    color: white;
+    border-radius: 8px;
+    padding: 1.5rem;
+    text-align: center;
+}
+
+.metric-value {
+    font-size: 2rem;
+    font-weight: bold;
+    margin-bottom: 0.5rem;
+}
+
+.metric-label {
+    font-size: 0.9rem;
+    opacity: 0.9;
+}
+
+/* Navigation enhancements */
+.navbar-tp {
+    background: linear-gradient(90deg, var(--tp-primary), var(--tp-secondary));
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.navbar-brand img {
+    transition: transform 0.3s ease;
+}
+
+.navbar-brand:hover img {
+    transform: scale(1.05);
+}
+
+/* Table enhancements */
+.table-tp {
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.table-tp thead th {
+    background-color: var(--tp-primary);
+    color: white;
+    border: none;
+    font-weight: 600;
+}
+
+.table-tp tbody tr:hover {
+    background-color: #f8f9fa;
+}
+
+/* Form enhancements */
+.form-control:focus {
+    border-color: var(--tp-primary);
+    box-shadow: 0 0 0 0.2rem rgba(0, 102, 204, 0.25);
+}
+
+.form-select:focus {
+    border-color: var(--tp-primary);
+    box-shadow: 0 0 0 0.2rem rgba(0, 102, 204, 0.25);
+}
+
+/* Alert enhancements */
+.alert-tp-info {
+    background-color: #e3f2fd;
+    border-color: var(--tp-primary);
+    color: var(--tp-secondary);
+}
+
+/* Loading spinner */
+.spinner-tp {
+    border: 3px solid #f3f3f3;
+    border-top: 3px solid var(--tp-primary);
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    animation: spin 1s linear infinite;
+    margin: 0 auto;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .metric-card {
+        margin-bottom: 1rem;
+    }
+    
+    .upload-area {
+        padding: 1rem;
+    }
+    
+    .table-responsive {
+        font-size: 0.9rem;
+    }
+}
+
+/* Chart container */
+.chart-container {
+    position: relative;
+    height: 400px;
+    margin: 1rem 0;
+}
+
+/* Footer */
+.footer-tp {
+    background-color: var(--tp-dark);
+    color: white;
+    padding: 1rem 0;
+    margin-top: 2rem;
+}
+
+/* Utility classes */
+.text-tp-primary {
+    color: var(--tp-primary) !important;
+}
+
+.text-tp-accent {
+    color: var(--tp-accent) !important;
+}
+
+.bg-tp-light {
+    background-color: var(--tp-light) !important;
+}
+
+.border-tp-primary {
+    border-color: var(--tp-primary) !important;
+}
+
+/* Animation classes */
+.fade-in {
+    animation: fadeIn 0.5s ease-in;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.slide-in {
+    animation: slideIn 0.3s ease-out;
+}
+
+@keyframes slideIn {
+    from { transform: translateX(-20px); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+}

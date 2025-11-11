@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Simple Scheduling Dashboard</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        h1 { color: #333; }
+        .card { border: 1px solid #ddd; border-radius: 5px; padding: 15px; margin-bottom: 20px; }
+        button { background-color: #4CAF50; color: white; padding: 10px 15px; border: none; border-radius: 4px; cursor: pointer; }
+        button:hover { background-color: #45a049; }
+        select, input { padding: 8px; margin: 5px 0; }
+        img { max-width: 100%; border: 1px solid #ddd; margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <h1>Schedule Optimizer Dashboard</h1>
+    
+    <div class="card">
+        <h2>Load Schedule Data</h2>
+        <div>
+            <label for="scheduleFile">Schedule File:</label>
+            <select id="scheduleFile"></select>
+        </div>
+        <div>
+            <label for="gapFile">Gap Analysis File:</label>
+            <select id="gapFile"></select>
+        </div>
+        <button id="loadDataBtn">Load Data</button>
+    </div>
+    
+    <div class="card">
+        <h2>Staffing Visualization</h2>
+        <div id="visualization">
+            <p>Load data to view visualization</p>
+        </div>
+    </div>
+    
+    <div class="card">
+        <h2>Schedule Metrics</h2>
+        <div id="metrics">
+            <p>Load data to view metrics</p>
+        </div>
+    </div>
+    
+    <div class="card">
+        <h2>Run Optimization</h2>
+        <button id="runOptimizationBtn">Run Optimization</button>
+    </div>
+    
+    <script>
+        // Fetch available files
+        fetch('/api/get_files?pattern=agent_schedules_perfect_*.csv')
+            .then(response => response.json())
+            .then(data => {
+                const scheduleSelect = document.getElementById('scheduleFile');
+                data.files.forEach(file => {
+                    const option = document.createElement('option');
+                    option.value = file;
+                    option.textContent = file;
+                    scheduleSelect.appendChild(option);
+                });
+            });
+            
+        fetch('/api/get_files?pattern=staffing_gap_analysis_perfect_*.csv')
+            .then(response => response.json())
+            .then(data => {
+                const gapSelect = document.getElementById('gapFile');
+                data.files.forEach(file => {
+                    const option = document.createElement('option');
+                    option.value = file;
+                    option.textContent = file;
+                    gapSelect.appendChild(option);
+                });
+            });
+            
+        // Load data button
+        document.getElementById('loadDataBtn').addEventListener('click', function() {
+            const scheduleFile = document.getElementById('scheduleFile').value;
+            const gapFile = document.getElementById('gapFile').value;
+            
+            fetch('/api/load_data', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    schedule_file: scheduleFile,
+                    gap_file: gapFile,
+                    forecast_file: 'idp_forecast.csv'
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    document.getElementById('visualization').innerHTML = 
+                        `<img src="data:image/png;base64,${data.visualization}" alt="Staffing Visualization">`;
+                    
+                    let metricsHtml = `
+                        <p>Coverage Ratio: ${(data.metrics.coverage_ratio * 100).toFixed(2)}%</p>
+                        <p>Understaffed Intervals: ${data.metrics.understaffed_count}</p>
+                        <p>Balanced Intervals: ${data.metrics.balanced_count}</p>
+                        <p>Overstaffed Intervals: ${data.metrics.overstaffed_count}</p>
+                    `;
+                    document.getElementById('metrics').innerHTML = metricsHtml;
+                } else {
+                    alert('Error loading data: ' + data.message);
+                }
+            });
+        });
+        
+        // Run optimization button
+        document.getElementById('runOptimizationBtn').addEventListener('click', function() {
+            if (confirm('Run optimization with current configuration?')) {
+                fetch('/api/run_optimization', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({})
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        alert('Optimization complete!');
+                        location.reload();
+                    } else {
+                        alert('Error: ' + data.message);
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>

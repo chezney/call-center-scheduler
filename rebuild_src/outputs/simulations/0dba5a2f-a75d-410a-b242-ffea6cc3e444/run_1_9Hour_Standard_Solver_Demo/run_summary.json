@@ -1,0 +1,7 @@
+{
+    "scenario_name": "9Hour_Standard_Solver_Demo",
+    "description": "Demonstration of standard solver with 9-hour shifts using MinimizePenalties strategy",
+    "status": "ERROR",
+    "results": {},
+    "error_message": "Error: File not found at rebuild_src/idp_forecast.csv"
+}

@@ -1,0 +1,30 @@
+{
+    "scenario_name": "real_world_test",
+    "description": "Real-world test scenario using production data and configuration.",
+    "status": "SUCCESS",
+    "results": {
+        "schedule_file": "outputs/simulations\\779fb755-dcbb-4dcd-8637-9ea9ac7685d4\\run_1_real_world_test\\optimized_schedule.csv",
+        "metrics_file": "outputs/simulations\\779fb755-dcbb-4dcd-8637-9ea9ac7685d4\\run_1_real_world_test\\metrics.json",
+        "report_file": "outputs/simulations\\779fb755-dcbb-4dcd-8637-9ea9ac7685d4\\run_1_real_world_test\\scheduling_report.html",
+        "metrics_summary": {
+            "coverage_ratio": 1.0210745028198278,
+            "total_understaffed_intervals": 170,
+            "total_overstaffed_intervals": 45,
+            "total_absolute_gap": 4024,
+            "day_off_distribution": {
+                "Saturday-Sunday": 7,
+                "Monday-Tuesday": 6,
+                "Tuesday-Wednesday": 6,
+                "Thursday-Wednesday": 6,
+                "Friday-Thursday": 6,
+                "Friday-Saturday": 6,
+                "Monday-Sunday": 6
+            },
+            "solver_metrics": {
+                "total_understaffing": 0,
+                "total_overstaffing": 0,
+                "objective_value": 0.0
+            }
+        }
+    }
+}

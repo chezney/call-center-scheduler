@@ -1,0 +1,3 @@
+@echo off
+echo Starting enhanced dashboard with fixed day-off pattern settings...
+python enhanced_dashboard_fixed.py

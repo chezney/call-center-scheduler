@@ -1,0 +1,6 @@
+@echo off
+echo Processing forecast data...
+python add_day_column.py
+
+echo Starting Enhanced Scheduling Dashboard...
+python enhanced_dashboard_fixed.py

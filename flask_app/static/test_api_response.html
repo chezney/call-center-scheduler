@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Test - Simulation Results</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .container { max-width: 800px; margin: 0 auto; }
+        .success { color: green; }
+        .error { color: red; }
+        .warning { color: orange; }
+        pre { background: #f5f5f5; padding: 10px; border-radius: 5px; overflow-x: auto; }
+        .section { margin: 20px 0; padding: 15px; border: 1px solid #ddd; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Simulation Results API Test</h1>
+        <p>Testing the fixed API endpoint for simulation ID: <code>05d28ab6-4e7c-4993-b1e5-b2a35c9157e0</code></p>
+        
+        <button onclick="testAPI()">Test API Endpoint</button>
+        
+        <div id="results"></div>
+    </div>
+
+    <script>
+        async function testAPI() {
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.innerHTML = '<p>Loading...</p>';
+            
+            try {
+                const response = await fetch('/api/simulation/05d28ab6-4e7c-4993-b1e5-b2a35c9157e0');
+                const data = await response.json();
+                
+                if (data.success) {
+                    displayResults(data);
+                } else {
+                    resultsDiv.innerHTML = `<div class="section error"><h3>❌ API Error</h3><p>${data.error}</p></div>`;
+                }
+            } catch (error) {
+                resultsDiv.innerHTML = `<div class="section error"><h3>❌ Network Error</h3><p>${error.message}</p></div>`;
+            }
+        }
+        
+        function displayResults(data) {
+            const resultsDiv = document.getElementById('results');
+            
+            let html = '';
+            
+            // Status check
+            if (data.status === 'NO_SOLUTION') {
+                html += `
+                    <div class="section warning">
+                        <h3>⚠️ No Feasible Solution Found</h3>
+                        <p><strong>Status:</strong> ${data.status}</p>
+                        <p><strong>Details:</strong> ${data.error_details}</p>
+                    </div>
+                `;
+                
+                // Configuration analysis
+                if (data.config_used) {
+                    const config = data.config_used;
+                    html += `
+                        <div class="section">
+                            <h3>🔧 Configuration Analysis</h3>
+                            <p><strong>Team Size:</strong> ${config.team?.team_size || 'N/A'} agents</p>
+                            <p><strong>FTE Required:</strong> ${config.fte?.total_fte || 'N/A'} (${(config.fte?.total_fte || 0) * 40} hours/week)</p>
+                            <p><strong>Work Days:</strong> ${config.restrictions?.work_days_per_week?.min_days || 'N/A'}-${config.restrictions?.work_days_per_week?.max_days || 'N/A'} days/week</p>
+                            <p><strong>Shift Length:</strong> ${config.constants?.shift_length || 'N/A'} minutes (${((config.constants?.shift_length || 0) / 60).toFixed(1)} hours)</p>
+                            <p><strong>Consistent Patterns:</strong> ${config.restrictions?.consistent_shift_pattern?.enabled ? 'Required' : 'Flexible'}</p>
+                            <p><strong>Weekend Work:</strong> ${config.restrictions?.weekend_work?.enabled ? 'Allowed' : 'Not Allowed'}</p>
+                            
+                            <h4>📊 Capacity Analysis</h4>
+                            ${calculateCapacity(config)}
+                        </div>
+                    `;
+                }
+                
+                // Suggestions
+                if (data.suggestions) {
+                    html += `
+                        <div class="section">
+                            <h3>💡 Suggestions to Fix</h3>
+                            <ul>
+                                ${data.suggestions.map(suggestion => `<li>${suggestion}</li>`).join('')}
+                            </ul>
+                        </div>
+                    `;
+                }
+            } else {
+                html += `
+                    <div class="section success">
+                        <h3>✅ Simulation Successful</h3>
+                        <p><strong>Status:</strong> ${data.status || 'SUCCESS'}</p>
+                    </div>
+                `;
+            }
+            
+            // Raw JSON response
+            html += `
+                <div class="section">
+                    <h3>📄 Raw API Response</h3>
+                    <pre>${JSON.stringify(data, null, 2)}</pre>
+                </div>
+            `;
+            
+            resultsDiv.innerHTML = html;
+        }
+        
+        function calculateCapacity(config) {
+            const teamSize = config.team?.team_size || 0;
+            const workDays = config.restrictions?.work_days_per_week?.max_days || 0;
+            const shiftHours = ((config.constants?.shift_length || 0) / 60);
+            const fteRequired = config.fte?.total_fte || 0;
+            
+            const weeklyCapacity = teamSize * workDays * shiftHours;
+            const weeklyRequired = fteRequired * 40;
+            const utilizationRate = weeklyRequired > 0 ? (weeklyCapacity / weeklyRequired * 100).toFixed(1) : 0;
+            
+            return `
+                <p><strong>Weekly Capacity:</strong> ${weeklyCapacity} hours (${teamSize} agents × ${workDays} days × ${shiftHours.toFixed(1)} hours)</p>
+                <p><strong>Weekly Required:</strong> ${weeklyRequired} hours (${fteRequired} FTE × 40 hours)</p>
+                <p><strong>Utilization Rate:</strong> ${utilizationRate}% ${utilizationRate < 100 ? '❌ INSUFFICIENT' : '✅ ADEQUATE'}</p>
+            `;
+        }
+        
+        // Auto-run test on page load
+        window.onload = () => testAPI();
+    </script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+{
+    "coverage_ratio": 1.1872959335114277,
+    "total_understaffed_intervals": 17,
+    "total_overstaffed_intervals": 156,
+    "total_absolute_gap": 1364,
+    "day_off_distribution": {
+        "Saturday-Sunday": 15,
+        "Monday-Tuesday": 14,
+        "Monday-Sunday": 15,
+        "Tuesday-Wednesday": 14,
+        "Thursday-Wednesday": 14,
+        "Friday-Thursday": 14,
+        "Friday-Saturday": 14
+    },
+    "solver_metrics": {
+        "total_understaffing": 51,
+        "total_overstaffing": 1313,
+        "objective_value": 18230.0
+    }
+}

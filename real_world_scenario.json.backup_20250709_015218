@@ -1,0 +1,7 @@
+[
+    {
+        "name": "real_world_test_v1_scenario",
+        "config_profile_name": "real_world_test_v1",
+        "description": "A real-world test scenario using the v1 configuration."
+    }
+]

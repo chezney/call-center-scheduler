@@ -1,0 +1,6 @@
+{
+    "scenario_name": "Standalone_9Hour_Enhanced_Solver_With_Restrictions",
+    "description": "Standalone scenario with all configuration embedded. Demonstrates the enhanced two-stage solver with 9-hour shifts and dual restrictions.",
+    "status": "NO_SOLUTION",
+    "results": {}
+}
